@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # tiketi_plan_book_track
 
 A new Flutter project.
@@ -14,3 +15,7 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+=======
+# Tiketi---platform
+Tiketi is a real-time digital ticketing and fleet intelligence platform for bus transport, connecting passengers, drivers, and operators through synchronized mobile and web applications.
+>>>>>>> aa910faedd98d09d65b3a371522812eb165c55c7
