@@ -1,0 +1,463 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:tiketi_plan_book_track/models/history_model.dart';
+import 'package:tiketi_plan_book_track/models/operator_model.dart';
+import 'package:tiketi_plan_book_track/models/user_model.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key, title});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  //To mimic data from the database
+  final user = UserModel(fullName: 'Justin Towa', uid: '', email: 'tiketiUser@gmail.com', profileUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM');
+  
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFf8f9fa), // Add this line here
+      appBar: AppBar(
+        title: Text(
+          'Tiketi',
+          style: GoogleFonts.plusJakartaSans(
+            textStyle: TextStyle(
+              color: Color(0xFF1C3D6E),
+              fontSize: 24,
+              fontWeight: FontWeight.bold
+            )
+          ),
+        ),
+        centerTitle: true,
+        leading: const Icon(
+          Icons.menu_outlined,
+          color: Color(0xFF747780)
+        ),
+        actions: <Widget> [
+          CircleAvatar(
+            radius: 20,
+            backgroundImage: NetworkImage(user.profileUrl),
+          ),
+        const SizedBox(width: 16),
+        ],
+        elevation: 0,
+        backgroundColor: Colors.white,
+        scrolledUnderElevation: 0,   
+        surfaceTintColor: Colors.transparent,
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                'Where are you going?',
+                style: GoogleFonts.inter(
+                  textStyle: TextStyle(
+                    color: Color(0xFF191c1d),
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                  )
+                )
+              ),
+              SizedBox(height: 16,),
+              SearchCard(),
+              SizedBox(height: 16,),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Recent Searches',
+                  style: GoogleFonts.inter(
+                    textStyle: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF191c1d)
+                    )
+                  )
+                ),
+              ), 
+              SizedBox(height: 16,),//Will depend on wheather there is recent searches or not
+              SizedBox(
+                height: 40,
+                child: RecentSearchesChips(),
+              ),
+              SizedBox(height: 16,),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Popular Operators',
+                  style: GoogleFonts.inter(
+                    textStyle: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF191c1d)
+                    )
+                  )
+                ),
+              ),
+              SizedBox(
+                height: 175,
+                child: PopularOperatorsCard(),
+              )             
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class SearchCard extends StatelessWidget {
+  const SearchCard({
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.12),
+            blurRadius: 24,
+            offset: const Offset(0, 8)
+          )
+        ]
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          TextField(
+            obscureText: false, 
+            decoration: const InputDecoration(
+              filled: true,
+              fillColor: Color(0xFFf3f4f5),
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(
+                  color: Color(0xFFf3f4f5)
+                ),
+                borderRadius: BorderRadius.all(
+                  Radius.circular(12)
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.all(
+                  Radius.circular(12),
+                ),
+                borderSide: BorderSide(
+                  color: Color(0xFF2D2974),
+                  width: 2,
+                )
+              ),
+              prefixIcon: Icon(Icons.radio_button_unchecked),
+              labelText: 'From'
+            )
+          ),
+          SizedBox(height: 12,),
+          TextField(
+            obscureText: false, 
+            decoration: const InputDecoration(
+              filled: true,
+              fillColor: Color(0xFFf3f4f5),
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(
+                  color: Color(0xFFf3f4f5)
+                ),
+                borderRadius: BorderRadius.all(
+                  Radius.circular(12)
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.all(
+                  Radius.circular(12),
+                ),
+                borderSide: BorderSide(
+                  color: Color(0xFF2D2974),
+                  width: 2,
+                )
+              ),
+              prefixIcon: Icon(Icons.location_on_outlined),
+              labelText: 'To'
+            )
+          ),
+          SizedBox(height: 12,),
+          TextField(
+            keyboardType: TextInputType.datetime,
+            obscureText: false, 
+            decoration: const InputDecoration(
+              filled: true,
+              fillColor: Color(0xFFf3f4f5),
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(
+                  color: Color(0xFFf3f4f5)
+                ),
+                borderRadius: BorderRadius.all(
+                  Radius.circular(12)
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.all(
+                  Radius.circular(12),
+                ),
+                borderSide: BorderSide(
+                  color: Color(0xFF2D2974),
+                  width: 2,
+                )
+              ),
+              prefixIcon: Icon(Icons.calendar_today),
+              labelText: 'MM/DD/2026' // Should get current year
+            )
+          ),
+          SizedBox(height: 16,),
+          SizedBox(
+            width: double.infinity,
+            height: 56,
+            child: FilledButton(
+              onPressed: () {},
+              style: FilledButton.styleFrom(
+                backgroundColor: Color(0xFF2D2974),
+                foregroundColor: Color(0xFFE7E8E9),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)
+                )
+              ),
+              child: Text(
+                'Find Buses',
+                style: GoogleFonts.plusJakartaSans(
+                  textStyle: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  )
+                ),
+              )
+            ),
+          )
+        ],
+      ),
+    );
+  }
+}
+
+class RecentSearchesChips extends StatefulWidget {
+  const RecentSearchesChips({
+    super.key,
+  });
+
+  @override
+  State<RecentSearchesChips> createState() => _RecentSearchesChipsState();  
+}
+
+class _RecentSearchesChipsState extends State<RecentSearchesChips> {
+  //To mimic data from the data base
+  final List<HistoryChip> chips = [
+    HistoryChip(from: 'Lusaka', to: 'Livingstone', date: '12/12/2026'),
+    HistoryChip(from: 'Kitwe', to: 'Ndola', date: '21/06/2026'),
+    HistoryChip(from: 'Lusaka', to: 'Ndola', date: '24/11/2024'),
+    HistoryChip(from: 'Kasama', to: 'Nakonde', date: '15/08/2026'),
+    HistoryChip(from: 'Chipata', to: 'Kabwe', date: '22/04/2022')
+  ];
+  int selectedChipIndex = -1;
+  
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      scrollDirection: Axis.horizontal,
+      itemCount: chips.length,
+      itemBuilder: (context, index) {
+        final isSelected = selectedChipIndex == index;
+        return Padding(
+          padding: const EdgeInsets.only(right: 8.0),
+          child: GestureDetector(
+            onTap: () {
+             setState(() {
+                selectedChipIndex = index;
+             }); 
+            },
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+              decoration: BoxDecoration(
+                color: isSelected ? const Color(0xFF2D2974) : const Color(0xFFf3f4f5),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: isSelected ? const Color(0xFF2D2974) : const Color(0xFFE9ECEF),
+                )
+              ),
+              child: Center(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Icon(
+                      Icons.schedule_outlined,
+                      color: isSelected ? Colors.white : Color(0xFF43474F),
+                    ),
+                    SizedBox(width: 8),
+                    Text(
+                      '${chips[index].from} → ${chips[index].to}',
+                      style: GoogleFonts.plusJakartaSans(
+                        textStyle: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: isSelected? Colors.white: Color(0xFF43474F)
+                        )
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class PopularOperatorsCard extends StatefulWidget {
+  const PopularOperatorsCard({super.key});
+
+  @override
+  State<PopularOperatorsCard> createState() => _PopularOperatorsCardState();
+}
+
+class _PopularOperatorsCardState extends State<PopularOperatorsCard> {
+  //To mimic data from the database
+  final List<OperatorModel> operatorCards = [
+    OperatorModel(name: 'PowerTools', imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDfvKR9i4T4JlPBGxC3N8I4fbje3xJeqp9cH9MJ7YYfxBYVg1Q0sVk6o0Xt1G9OA2239V_5iIGy8NzSdw07drYseucnY78TxPERuJNbgQRWPHDbFPEKKWKjBWxhsqQeUl3RT2OkivU5MZjlHSJ7-DrPx9H_2ronAPXKh9citXZLXpqmA_KRGx1OrIkkgUkNcWjhzqIvx6vhTnIrX3a96rjrzhx8BeDn5FPOACQd3bXy_PwbV_-Nx91d0hlQ_hs8ThTfBlJG7XbCVW0u', rating: 4.5, reviews: 888, busAmenities: ['outlets'], id: 'op1'),
+    OperatorModel(name: 'UBZ', imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDWBhFU1m7MewEyw5hdhYnpvuiHXIQB6Xf5XQtb0GfTtiHB1lRPhUXUcMWSGTpE4bPsW9_zPrnsXhBxTgGX8FX1O5ZAcW77SLQf410lfqlWCBO_nxfhGoqO0uH1eZGDAVrCZpi6x5LHjlK1BtHDOFT3ec3ltS_R6uO1SJjXgEKhDhNMtUv7y0esj65-fGkh2jgRv1LFcWS7QyD_r5MT7uY_9_pX-lCvm_66WRMoBkau4Z-re8LR0JATWSShZLlZl7xW8_Y_waqp_9jg', rating: 5.0, reviews: 1033, busAmenities: ['wifi', 'outlets'], id: 'op2'),
+    OperatorModel(name: 'Likili', imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDpVVywdhExX5DYOGZNQx54VamD_kp04KeDAUYi20FOTHiMjPCqnIUYd936n-w2yCbhukIvM26kgvqh_VwJMgI2TgLnk_d9_OdFc2YsR6FMua7eLMESZlAmtsT20YCKLr4IcBWSYgV9226zNoyEA3IdGVV1GWCY6prLTZ--FByF70R2tLEN4Svwc61gmM1OLcIX56ZxqRyaNYwXlwi_zQD_vHmTNTDVkc8JAdKSnoITRpTCVsPObsDCJ82PaFBaVmp2oVLTkD-itJJn', rating: 3.5, reviews: 1033, busAmenities: [], id: 'op3'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      scrollDirection: Axis.horizontal,
+      itemCount: operatorCards.length,
+      itemBuilder: (context, index) {
+        return Padding(
+          padding: EdgeInsetsGeometry.all(16),
+          child: GestureDetector(
+            onTap: () {
+              setState(() {
+
+              });
+            },
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: BoxBorder.all(
+                  color: Color(0xFFE9ECEF)
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.12),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8)
+                  )
+                ]
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.network(
+                          operatorCards[index].imgUrl,
+                          width: 60,
+                          height: 60,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      SizedBox(width: 16),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            operatorCards[index].name,
+                            style: GoogleFonts.plusJakartaSans(),
+                          ),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.star,
+                                color: Colors.amberAccent,
+                              ),
+                              Text(
+                                '${operatorCards[index].rating}',
+                                style: GoogleFonts.plusJakartaSans(),
+                              ),
+                              SizedBox(width: 8),
+                              Text(
+                                '(${operatorCards[index].reviews} reviews)',
+                                style: GoogleFonts.plusJakartaSans(),
+                              )
+                            ],
+                          )
+                        ],
+                      )
+                    ],
+                  ),
+                  SizedBox(height: 10),
+                  BuildBusAnemitiesChips(busAmenities: operatorCards[index].busAmenities)
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class BuildBusAnemitiesChips extends StatelessWidget {
+  const BuildBusAnemitiesChips({
+    super.key,
+    required this.busAmenities,
+  });
+
+  final List<String> busAmenities;
+
+  @override
+  Widget build(BuildContext context) {
+    if(busAmenities.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Wrap(
+      alignment: WrapAlignment.start,
+      children: busAmenities.map((amenity) {
+        return Padding(
+            padding: const EdgeInsetsGeometry.only(right: 12),
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 13, vertical: 5),
+              decoration: BoxDecoration(
+                color: Color(0xFFf3f4f5),
+                borderRadius: BorderRadius.circular(40)
+              ),
+              child: Text(
+                amenity,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.plusJakartaSans(
+                  textStyle: TextStyle(
+                    color: Color(0xFF43474f)
+                  )
+                ),
+              ),
+            ),
+          );
+      }).toList()
+    );
+  }
+}

@@ -1,0 +1,437 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:tiketi_plan_book_track/models/user_model.dart';
+
+class ProfileScreen extends StatefulWidget{
+  const ProfileScreen({super.key, title});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  //To mimic data from the database
+  final user = UserModel(fullName: 'Justin Towa', uid: '', email: 'tiketiUser@gmail.com', profileUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM');
+  
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFf8f9fa),
+      appBar: AppBar(
+        title: Text(
+          'Tiketi',
+          style: GoogleFonts.plusJakartaSans(
+            textStyle: TextStyle(
+              color: Color(0xFF1C3D6E),
+              fontSize: 24,
+              fontWeight: FontWeight.bold
+            )
+          ),
+        ),
+        centerTitle: true,
+        leading: Icon(
+          Icons.menu_outlined,
+          color: Color(0xFF747780),
+        ),
+        actions: <Widget>[
+          CircleAvatar(
+            radius: 20,
+            backgroundImage: NetworkImage(user.profileUrl)
+          ),
+          const SizedBox(width: 16,)
+        ],
+        backgroundColor: Colors.white,
+        elevation: 0,
+        scrolledUnderElevation: 0,    
+        surfaceTintColor: Colors.transparent,
+      ),
+      body: SingleChildScrollView(
+        child: Container(
+          padding: EdgeInsets.all(16),
+          child: Center(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: <Widget>[
+                    Container(
+                      width: 100,
+                      height: 100,
+                      padding: EdgeInsets.all(5),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            blurRadius: 24,
+                            offset: const Offset(0, 3)
+                          )
+                        ]
+                      ),
+                      child: CircleAvatar(
+                        radius: 50,
+                        backgroundImage: NetworkImage(user.profileUrl),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: 1,
+                      right: 1,
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        padding: EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white,
+                        ),
+                        child: Icon(
+                          Icons.edit_outlined,
+                          color: Color(0xFF1C3D6E),
+                        ),
+                      ),
+                    )
+                  ],
+                ),
+                SizedBox(height: 10,),
+                Text(
+                  user.fullName,
+                  style: GoogleFonts.plusJakartaSans(
+                    textStyle: TextStyle(
+                      color: Color(0xFF191c1d),
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold
+                    )
+                  ),
+                ),
+                SizedBox(height: 5,),
+                Text(
+                  user.email,
+                  style: GoogleFonts.plusJakartaSans(
+                    textStyle: TextStyle(
+                      color: Color(0xFF191c1d),
+                      fontSize: 14
+                    )
+                  ),
+                ),
+                SizedBox(height: 24,),
+                Container(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(12)
+                    )
+                  ),
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                        child: InkWell(
+                          onTap: () {
+                        
+                          },
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 13),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 45,
+                                  height: 45,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF3F4F5),
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                  child: Icon(
+                                    Icons.receipt_long_outlined,
+                                    color: Color(0xFF191c1d),
+                                  ),
+                                ),
+                                SizedBox(width: 20,),
+                                Text(
+                                  'My Bookings',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    textStyle: TextStyle(
+                                      color: Color(0xFF191c1d),
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500
+                                    )
+                                  ),
+                                ),
+                                Expanded(
+                                  child: SizedBox(),
+                                ),
+                                Icon(
+                                  Icons.chevron_right,
+                                  color: Color(0xFF191c1d),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      Divider(height: 1,),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                        child: InkWell(
+                          onTap: () {
+                        
+                          },
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 13),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 45,
+                                  height: 45,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF3F4F5),
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                  child: Icon(
+                                    Icons.directions_bus_outlined,
+                                    color: Color(0xFF191c1d),
+                                  ),
+                                ),
+                                SizedBox(width: 20,),
+                                Text(
+                                  'Saved Operators',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    textStyle: TextStyle(
+                                      color: Color(0xFF191c1d),
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500
+                                    )
+                                  ),
+                                ),
+                                Expanded(
+                                  child: SizedBox(),
+                                ),
+                                Icon(
+                                  Icons.chevron_right,
+                                  color: Color(0xFF191c1d),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      Divider(height: 1,),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                        child: InkWell(
+                          onTap: () {
+                        
+                          },
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 13),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 45,
+                                  height: 45,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF3F4F5),
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                  child: Icon(
+                                    Icons.payments_outlined,
+                                    color: Color(0xFF191c1d),
+                                  ),
+                                ),
+                                SizedBox(width: 20,),
+                                Text(
+                                  'Payment Methods',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    textStyle: TextStyle(
+                                      color: Color(0xFF191c1d),
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500
+                                    )
+                                  ),
+                                ),
+                                Expanded(
+                                  child: SizedBox(),
+                                ),
+                                Icon(
+                                  Icons.chevron_right,
+                                  color: Color(0xFF191c1d),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 22,),
+
+                //Second Option block
+                Container(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(12)
+                    )
+                  ),
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                        child: InkWell(
+                          onTap: () {
+                        
+                          },
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 13),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 45,
+                                  height: 45,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF3F4F5),
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                  child: Icon(
+                                    Icons.support_agent_outlined,
+                                    color: Color(0xFF191c1d),
+                                  ),
+                                ),
+                                SizedBox(width: 20,),
+                                Text(
+                                  'Help & Support',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    textStyle: TextStyle(
+                                      color: Color(0xFF191c1d),
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500
+                                    )
+                                  ),
+                                ),
+                                Expanded(
+                                  child: SizedBox(),
+                                ),
+                                Icon(
+                                  Icons.chevron_right,
+                                  color: Color(0xFF191c1d),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),                    
+                      Divider(height: 1,),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                        child: InkWell(
+                          onTap: () {
+                        
+                          },
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 13),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 45,
+                                  height: 45,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF3F4F5),
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                  child: Icon(
+                                    Icons.description_outlined,
+                                    color: Color(0xFF191c1d),
+                                  ),
+                                ),
+                                SizedBox(width: 20,),
+                                Text(
+                                  'Terms',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    textStyle: TextStyle(
+                                      color: Color(0xFF191c1d),
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500
+                                    )
+                                  ),
+                                ),
+                                Expanded(
+                                  child: SizedBox(),
+                                ),
+                                Icon(
+                                  Icons.chevron_right,
+                                  color: Color(0xFF191c1d),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                SizedBox(height: 22,),
+                //Logout block
+                Container(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(12)
+                    )
+                  ),
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                        child: InkWell(
+                          onTap: () {
+                        
+                          },
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 13),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 45,
+                                  height: 45,
+                                  decoration: BoxDecoration(
+                                    color: Color(0xFFF8E7E7),
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                  child: Icon(
+                                    Icons.logout,
+                                    color: Color(0xFFBC0101),
+                                  ),
+                                ),
+                                SizedBox(width: 20,),
+                                Text(
+                                  'Logout',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    textStyle: TextStyle(
+                                      color: Color(0xFFBC0101),
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500
+                                    )
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
