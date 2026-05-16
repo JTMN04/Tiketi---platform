@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/models/history_model.dart';
 import 'package:tiketi_plan_book_track/models/operator_model.dart';
 import 'package:tiketi_plan_book_track/models/user_model.dart';
+import 'package:tiketi_plan_book_track/screens/search_results_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, title});
@@ -13,8 +14,19 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   //To mimic data from the database
-  final user = UserModel(fullName: 'Justin Towa', uid: '', email: 'tiketiUser@gmail.com', profileUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM');
-  
+  final _user = UserModel(fullName: 'Justin Towa', uid: '', email: 'tiketiUser@gmail.com', profileUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM');
+  final TextEditingController _fromController = TextEditingController();
+  final TextEditingController _toController = TextEditingController();
+  final TextEditingController _dateController = TextEditingController();
+
+  @override
+  void dispose() {
+    _fromController.dispose();
+    _toController.dispose();
+    _dateController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -33,12 +45,12 @@ class _HomeScreenState extends State<HomeScreen> {
         centerTitle: true,
         leading: const Icon(
           Icons.menu_outlined,
-          color: Color(0xFF747780)
+          color: Color(0xFF1C3D6E)
         ),
         actions: <Widget> [
           CircleAvatar(
             radius: 20,
-            backgroundImage: NetworkImage(user.profileUrl),
+            backgroundImage: NetworkImage(_user.profileUrl),
           ),
         const SizedBox(width: 16),
         ],
@@ -64,7 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 )
               ),
               SizedBox(height: 16,),
-              SearchCard(),
+              SearchCard(fromController: _fromController, toController: _toController, dateController: _dateController,),
               SizedBox(height: 16,),
               Align(
                 alignment: Alignment.centerLeft,
@@ -112,8 +124,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class SearchCard extends StatelessWidget {
   const SearchCard({
-    super.key,
+    super.key, required this.fromController, required this.toController, required this.dateController
   });
+
+  final TextEditingController fromController;
+  final TextEditingController toController;
+  final TextEditingController dateController;
 
   @override
   Widget build(BuildContext context) {
@@ -134,6 +150,7 @@ class SearchCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           TextField(
+            controller: fromController,
             obscureText: false, 
             decoration: const InputDecoration(
               filled: true,
@@ -161,6 +178,7 @@ class SearchCard extends StatelessWidget {
           ),
           SizedBox(height: 12,),
           TextField(
+            controller: toController,
             obscureText: false, 
             decoration: const InputDecoration(
               filled: true,
@@ -188,6 +206,7 @@ class SearchCard extends StatelessWidget {
           ),
           SizedBox(height: 12,),
           TextField(
+            controller: dateController,
             keyboardType: TextInputType.datetime,
             obscureText: false, 
             decoration: const InputDecoration(
@@ -210,7 +229,7 @@ class SearchCard extends StatelessWidget {
                   width: 2,
                 )
               ),
-              prefixIcon: Icon(Icons.calendar_today),
+              prefixIcon: Icon(Icons.calendar_today_outlined),
               labelText: 'MM/DD/2026' // Should get current year
             )
           ),
@@ -219,7 +238,32 @@ class SearchCard extends StatelessWidget {
             width: double.infinity,
             height: 56,
             child: FilledButton(
-              onPressed: () {},
+              onPressed: () {
+                if(fromController.text.trim().isEmpty || toController.text.trim().isEmpty || dateController.text.trim().isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      backgroundColor: const Color(0xFFFEEBEE), 
+                      behavior: SnackBarBehavior.floating,
+                      content: Text(
+                        'Please fill in all fields (From, To, and Date)',
+                        style: GoogleFonts.plusJakartaSans(
+                          textStyle: TextStyle(
+                            color: Color(0xFFBC0101),
+                            fontWeight: FontWeight.w500
+                          )
+                        ),
+                      ),
+                    )
+                  );
+                } else {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => SearchResultsScreen(from: fromController.text.trim(), to: toController.text.trim(), dateOfTravel: dateController.text.trim(),),
+                    )
+                  );
+                }               
+              },
               style: FilledButton.styleFrom(
                 backgroundColor: Color(0xFF2D2974),
                 foregroundColor: Color(0xFFE7E8E9),
@@ -329,9 +373,9 @@ class PopularOperatorsCard extends StatefulWidget {
 class _PopularOperatorsCardState extends State<PopularOperatorsCard> {
   //To mimic data from the database
   final List<OperatorModel> operatorCards = [
-    OperatorModel(name: 'PowerTools', imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDfvKR9i4T4JlPBGxC3N8I4fbje3xJeqp9cH9MJ7YYfxBYVg1Q0sVk6o0Xt1G9OA2239V_5iIGy8NzSdw07drYseucnY78TxPERuJNbgQRWPHDbFPEKKWKjBWxhsqQeUl3RT2OkivU5MZjlHSJ7-DrPx9H_2ronAPXKh9citXZLXpqmA_KRGx1OrIkkgUkNcWjhzqIvx6vhTnIrX3a96rjrzhx8BeDn5FPOACQd3bXy_PwbV_-Nx91d0hlQ_hs8ThTfBlJG7XbCVW0u', rating: 4.5, reviews: 888, busAmenities: ['outlets'], id: 'op1'),
-    OperatorModel(name: 'UBZ', imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDWBhFU1m7MewEyw5hdhYnpvuiHXIQB6Xf5XQtb0GfTtiHB1lRPhUXUcMWSGTpE4bPsW9_zPrnsXhBxTgGX8FX1O5ZAcW77SLQf410lfqlWCBO_nxfhGoqO0uH1eZGDAVrCZpi6x5LHjlK1BtHDOFT3ec3ltS_R6uO1SJjXgEKhDhNMtUv7y0esj65-fGkh2jgRv1LFcWS7QyD_r5MT7uY_9_pX-lCvm_66WRMoBkau4Z-re8LR0JATWSShZLlZl7xW8_Y_waqp_9jg', rating: 5.0, reviews: 1033, busAmenities: ['wifi', 'outlets'], id: 'op2'),
-    OperatorModel(name: 'Likili', imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDpVVywdhExX5DYOGZNQx54VamD_kp04KeDAUYi20FOTHiMjPCqnIUYd936n-w2yCbhukIvM26kgvqh_VwJMgI2TgLnk_d9_OdFc2YsR6FMua7eLMESZlAmtsT20YCKLr4IcBWSYgV9226zNoyEA3IdGVV1GWCY6prLTZ--FByF70R2tLEN4Svwc61gmM1OLcIX56ZxqRyaNYwXlwi_zQD_vHmTNTDVkc8JAdKSnoITRpTCVsPObsDCJ82PaFBaVmp2oVLTkD-itJJn', rating: 3.5, reviews: 1033, busAmenities: [], id: 'op3'),
+    OperatorModel(operatorName: 'PowerTools', imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDfvKR9i4T4JlPBGxC3N8I4fbje3xJeqp9cH9MJ7YYfxBYVg1Q0sVk6o0Xt1G9OA2239V_5iIGy8NzSdw07drYseucnY78TxPERuJNbgQRWPHDbFPEKKWKjBWxhsqQeUl3RT2OkivU5MZjlHSJ7-DrPx9H_2ronAPXKh9citXZLXpqmA_KRGx1OrIkkgUkNcWjhzqIvx6vhTnIrX3a96rjrzhx8BeDn5FPOACQd3bXy_PwbV_-Nx91d0hlQ_hs8ThTfBlJG7XbCVW0u', rating: 4.5, reviews: 888, busAmenities: ['outlets'], id: 'op1'),
+    OperatorModel(operatorName: 'UBZ', imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDWBhFU1m7MewEyw5hdhYnpvuiHXIQB6Xf5XQtb0GfTtiHB1lRPhUXUcMWSGTpE4bPsW9_zPrnsXhBxTgGX8FX1O5ZAcW77SLQf410lfqlWCBO_nxfhGoqO0uH1eZGDAVrCZpi6x5LHjlK1BtHDOFT3ec3ltS_R6uO1SJjXgEKhDhNMtUv7y0esj65-fGkh2jgRv1LFcWS7QyD_r5MT7uY_9_pX-lCvm_66WRMoBkau4Z-re8LR0JATWSShZLlZl7xW8_Y_waqp_9jg', rating: 5.0, reviews: 1033, busAmenities: ['wifi', 'outlets'], id: 'op2'),
+    OperatorModel(operatorName: 'Likili', imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDpVVywdhExX5DYOGZNQx54VamD_kp04KeDAUYi20FOTHiMjPCqnIUYd936n-w2yCbhukIvM26kgvqh_VwJMgI2TgLnk_d9_OdFc2YsR6FMua7eLMESZlAmtsT20YCKLr4IcBWSYgV9226zNoyEA3IdGVV1GWCY6prLTZ--FByF70R2tLEN4Svwc61gmM1OLcIX56ZxqRyaNYwXlwi_zQD_vHmTNTDVkc8JAdKSnoITRpTCVsPObsDCJ82PaFBaVmp2oVLTkD-itJJn', rating: 3.5, reviews: 1033, busAmenities: [], id: 'op3'),
   ];
 
   @override
@@ -364,7 +408,7 @@ class _PopularOperatorsCardState extends State<PopularOperatorsCard> {
                   )
                 ]
               ),
-              child: Column(
+              child: Column( //Use ListTile Widget
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -386,7 +430,7 @@ class _PopularOperatorsCardState extends State<PopularOperatorsCard> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Text(
-                            operatorCards[index].name,
+                            operatorCards[index].operatorName,
                             style: GoogleFonts.plusJakartaSans(),
                           ),
                           Row(

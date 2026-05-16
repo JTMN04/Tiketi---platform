@@ -1,12 +1,12 @@
 class OperatorModel {
   final String id;
-  final String name;
+  final String operatorName;
   final String imgUrl;
-  final double rating;
-  final int reviews;
+  final double? rating;
+  final int? reviews;
   final List<String> busAmenities;
 
-  OperatorModel({required this.name, required this.imgUrl, required this.rating, required this.reviews, required this.busAmenities, required this.id});
+  OperatorModel({required this.operatorName, required this.imgUrl, this.rating, this.reviews, required this.busAmenities, required this.id});
 
 
 }

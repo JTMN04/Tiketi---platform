@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:tiketi_plan_book_track/screens/home/home_screen.dart';
-import 'package:tiketi_plan_book_track/Screens/profile_screen.dart';
+import 'package:tiketi_plan_book_track/screens/navigation/home_screen.dart';
+import 'package:tiketi_plan_book_track/Screens/navigation/profile_screen.dart';
 
 class BottomNavBar extends StatefulWidget {
   const BottomNavBar({super.key});
@@ -36,14 +36,6 @@ class _NavigationBarState extends State<BottomNavBar> {
           NavigationDestination(
             selectedIcon: Icon(
               color: Colors.white,
-              Icons.search
-            ),
-            icon: Icon(Icons.search_outlined),
-            label: 'Search'
-          ),
-          NavigationDestination(
-            selectedIcon: Icon(
-              color: Colors.white,
               Icons.location_on
             ),
             icon: Icon(Icons.location_on_outlined),
@@ -61,7 +53,6 @@ class _NavigationBarState extends State<BottomNavBar> {
       ),
       body: <Widget>[
         const HomeScreen(title: 'Tiketi Home Page'), //Home page
-        Text('Search Screen'),
         Text('Track Screen'),
         ProfileScreen(title: 'Tiketi Profile Page')
       ][currentPageIndex],

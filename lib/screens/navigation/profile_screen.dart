@@ -11,7 +11,7 @@ class ProfileScreen extends StatefulWidget{
 
 class _ProfileScreenState extends State<ProfileScreen> {
   //To mimic data from the database
-  final user = UserModel(fullName: 'Justin Towa', uid: '', email: 'tiketiUser@gmail.com', profileUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM');
+  final _user = UserModel(fullName: 'Justin Towa', uid: '', email: 'tiketiUser@gmail.com', profileUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM');
   
   @override
   Widget build(BuildContext context) {
@@ -31,12 +31,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
         centerTitle: true,
         leading: Icon(
           Icons.menu_outlined,
-          color: Color(0xFF747780),
+          color: Color(0xFF1C3D6E),
         ),
         actions: <Widget>[
-          CircleAvatar(
-            radius: 20,
-            backgroundImage: NetworkImage(user.profileUrl)
+          Icon(
+            Icons.settings_outlined,
+            color: Color(0xFF1C3D6E),
           ),
           const SizedBox(width: 16,)
         ],
@@ -72,7 +72,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       child: CircleAvatar(
                         radius: 50,
-                        backgroundImage: NetworkImage(user.profileUrl),
+                        backgroundImage: NetworkImage(_user.profileUrl),
                       ),
                     ),
                     Positioned(
@@ -96,7 +96,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 SizedBox(height: 10,),
                 Text(
-                  user.fullName,
+                  _user.fullName,
                   style: GoogleFonts.plusJakartaSans(
                     textStyle: TextStyle(
                       color: Color(0xFF191c1d),
@@ -107,7 +107,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 SizedBox(height: 5,),
                 Text(
-                  user.email,
+                  _user.email,
                   style: GoogleFonts.plusJakartaSans(
                     textStyle: TextStyle(
                       color: Color(0xFF191c1d),
@@ -387,7 +387,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Column(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
                         child: InkWell(
                           onTap: () {
                         
