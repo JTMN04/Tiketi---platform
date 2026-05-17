@@ -1,6 +1,108 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/models/user_model.dart';
+import 'package:tiketi_plan_book_track/screens/select_seats_screen.dart';
+
+//To support the mock up database
+import 'dart:math';
+import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
+
+//To Mock database data
+ // Helper to easily randomize combinations of amenities
+  List<String> _getRandomAmenities() {
+    final allAmenities = ['wifi', 'power', 'ac_unit', 'snacks'];
+    final random = Random();
+    
+    // Shuffles and takes a random amount of items (at least 1, up to all 3)
+    final count = random.nextInt(allAmenities.length) + 1;
+    final shuffled = List<String>.from(allAmenities)..shuffle(random);
+    return shuffled.take(count).toList();
+  }
+
+  // Your dataset containing TripDetailsModel instances
+  final List<TripDetailsModel> zambianTripsMockData = [
+    TripDetailsModel(
+      tripStartTime: '05:00',
+      tripOrigin: 'Lusaka',
+
+      tripDestination: 'Kitwe',
+      tripDuration: '4h 30m',
+      tripStops: 'Direct',
+      availibleSeats: 3,
+      tripPrice: 280.00, // Price in ZMW
+      id: 'op_001',
+      operatorName: 'Power Tools Logistics',
+      imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDWBhFU1m7MewEyw5hdhYnpvuiHXIQB6Xf5XQtb0GfTtiHB1lRPhUXUcMWSGTpE4bPsW9_zPrnsXhBxTgGX8FX1O5ZAcW77SLQf410lfqlWCBO_nxfhGoqO0uH1eZGDAVrCZpi6x5LHjlK1BtHDOFT3ec3ltS_R6uO1SJjXgEKhDhNMtUv7y0esj65-fGkh2jgRv1LFcWS7QyD_r5MT7uY_9_pX-lCvm_66WRMoBkau4Z-re8LR0JATWSShZLlZl7xW8_Y_waqp_9jg', 
+      busAmenities: _getRandomAmenities(),
+    ),
+    TripDetailsModel(
+      tripStartTime: '07:30',
+      tripOrigin: 'Lusaka',
+      tripDestination: 'Ndola',
+      tripDuration: '4h 30m',
+      tripStops: 'Direct',
+      availibleSeats: 14,
+      tripPrice: 260.00,
+      id: 'op_002',
+      operatorName: 'Euro Africa Bus Services',
+      imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDfvKR9i4T4JlPBGxC3N8I4fbje3xJeqp9cH9MJ7YYfxBYVg1Q0sVk6o0Xt1G9OA2239V_5iIGy8NzSdw07drYseucnY78TxPERuJNbgQRWPHDbFPEKKWKjBWxhsqQeUl3RT2OkivU5MZjlHSJ7-DrPx9H_2ronAPXKh9citXZLXpqmA_KRGx1OrIkkgUkNcWjhzqIvx6vhTnIrX3a96rjrzhx8BeDn5FPOACQd3bXy_PwbV_-Nx91d0hlQ_hs8ThTfBlJG7XbCVW0u',
+      busAmenities: _getRandomAmenities(),
+    ),
+    TripDetailsModel(
+      tripStartTime: '09:15',
+      tripOrigin: 'Lusaka',
+      tripDestination: 'Livingstone',
+      tripDuration: '4h 30m',
+      tripStops: 'Direct',
+      availibleSeats: 5,
+      tripPrice: 320.00,
+      id: 'op_003',
+      operatorName: 'Mazhandu Family Bus',
+      imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDWBhFU1m7MewEyw5hdhYnpvuiHXIQB6Xf5XQtb0GfTtiHB1lRPhUXUcMWSGTpE4bPsW9_zPrnsXhBxTgGX8FX1O5ZAcW77SLQf410lfqlWCBO_nxfhGoqO0uH1eZGDAVrCZpi6x5LHjlK1BtHDOFT3ec3ltS_R6uO1SJjXgEKhDhNMtUv7y0esj65-fGkh2jgRv1LFcWS7QyD_r5MT7uY_9_pX-lCvm_66WRMoBkau4Z-re8LR0JATWSShZLlZl7xW8_Y_waqp_9jg',
+      busAmenities: _getRandomAmenities(),
+    ),
+    TripDetailsModel(
+      tripStartTime: '12:00',
+      tripOrigin: 'Kapiri Mposhi',
+      tripDestination: 'Lusaka',
+      tripDuration: '4h 30m',
+      tripStops: 'Direct',
+      availibleSeats: 22,
+      tripPrice: 150.00,
+      id: 'op_004',
+      operatorName: 'Shalom Bus Services',
+      imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDpVVywdhExX5DYOGZNQx54VamD_kp04KeDAUYi20FOTHiMjPCqnIUYd936n-w2yCbhukIvM26kgvqh_VwJMgI2TgLnk_d9_OdFc2YsR6FMua7eLMESZlAmtsT20YCKLr4IcBWSYgV9226zNoyEA3IdGVV1GWCY6prLTZ--FByF70R2tLEN4Svwc61gmM1OLcIX56ZxqRyaNYwXlwi_zQD_vHmTNTDVkc8JAdKSnoITRpTCVsPObsDCJ82PaFBaVmp2oVLTkD-itJJn',
+      busAmenities: _getRandomAmenities(),
+    ),
+    TripDetailsModel(
+      tripStartTime: '14:45',
+      tripOrigin: 'Kitwe',
+      tripDestination: 'Solwezi',
+      tripDuration: '4h 30m',
+      tripStops: 'Direct',
+      availibleSeats: 2,
+      tripPrice: 210.00,
+      id: 'op_005',
+      operatorName: 'Wada Chovu Transport',
+      imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDfvKR9i4T4JlPBGxC3N8I4fbje3xJeqp9cH9MJ7YYfxBYVg1Q0sVk6o0Xt1G9OA2239V_5iIGy8NzSdw07drYseucnY78TxPERuJNbgQRWPHDbFPEKKWKjBWxhsqQeUl3RT2OkivU5MZjlHSJ7-DrPx9H_2ronAPXKh9citXZLXpqmA_KRGx1OrIkkgUkNcWjhzqIvx6vhTnIrX3a96rjrzhx8BeDn5FPOACQd3bXy_PwbV_-Nx91d0hlQ_hs8ThTfBlJG7XbCVW0u',
+      busAmenities: _getRandomAmenities(),
+    ),
+    TripDetailsModel(
+      tripStartTime: '18:30',
+      tripOrigin: 'Lusaka',
+      tripDestination: 'Chipata',
+      tripDuration: '4h 30m',
+      tripStops: 'Direct',
+      availibleSeats: 8,
+      tripPrice: 350.00,
+      id: 'op_006',
+      operatorName: 'Jonda Bus Services',
+      imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDpVVywdhExX5DYOGZNQx54VamD_kp04KeDAUYi20FOTHiMjPCqnIUYd936n-w2yCbhukIvM26kgvqh_VwJMgI2TgLnk_d9_OdFc2YsR6FMua7eLMESZlAmtsT20YCKLr4IcBWSYgV9226zNoyEA3IdGVV1GWCY6prLTZ--FByF70R2tLEN4Svwc61gmM1OLcIX56ZxqRyaNYwXlwi_zQD_vHmTNTDVkc8JAdKSnoITRpTCVsPObsDCJ82PaFBaVmp2oVLTkD-itJJn',
+      busAmenities: _getRandomAmenities(),
+    ),
+  ];
+  //Mock up data ends here
+  
 
 class SearchResultsScreen extends StatefulWidget {
   const SearchResultsScreen({super.key, required this.from, required this.to, required this.dateOfTravel});
@@ -15,10 +117,18 @@ class SearchResultsScreen extends StatefulWidget {
 
 class _SearchResultsScreenState extends State<SearchResultsScreen> {
   //To mimic data from the database
-  final _user = UserModel(fullName: 'Justin Towa', uid: '', email: 'tiketiUser@gmail.com', profileUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM');
-  // final List<String> _allAvailableFilters = ['Cheapest','Most Expensive', 'Early Morning',
-  //                               'Morning', 'Afternoon', 'Night', 'Outlets', 'Wi-Fi',
-  //                               'Tv', 'Snacks', 'Any', 'Few seats left', 'Plenty seats'];
+  final _user = UserModel(
+    fullName: 'Justin Towa', 
+    uid: '', 
+    email: 'tiketiUser@gmail.com', 
+    profileUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM'
+  );
+
+  // final List<String> _allAvailableFilters = [
+    // 'Cheapest','Most Expensive', 'Early Morning',
+    // 'Morning', 'Afternoon', 'Night', 'Outlets', 'Wi-Fi',
+    // 'Tv', 'Snacks', 'Any', 'Few seats left', 'Plenty seats'
+  // ];
   final List<String> _activeFilters = ['Cheapest', 'Early Morning', 'Outlets'];
 
   //To toggle between active and not active filter
@@ -31,6 +141,89 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
   //     }
   //   });
   // }
+
+  IconData _getAmenityIcon(String amenityText) {
+    switch(amenityText) {
+      case 'wifi': return Icons.wifi_outlined;
+      case 'power': return Icons.power_outlined;
+      case 'ac_unit': return Icons.ac_unit_outlined;
+      case 'snacks': return Icons.restaurant_menu_outlined;
+      default: return Icons.cancel_outlined;
+    }
+  }
+
+  Widget _getAvailability(int seatsAvailible) {
+    if(seatsAvailible < 5 && seatsAvailible > -1) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Row(
+          children: [
+            Icon(
+              Icons.error,
+              color: Color(0xFFBC0101),
+              size: 16,
+            ),
+            SizedBox(width: 4,),
+            Text(
+              'Selling fast ($seatsAvailible seats left)',
+              style: GoogleFonts.plusJakartaSans(
+                textStyle: TextStyle(
+                  color: Color(0xFFBC0101),
+                  fontSize: 13,
+                )
+              ),
+            ),
+          ],
+        ),
+      );
+    } else if(seatsAvailible < 10 && seatsAvailible >=5) {
+
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Row(
+          children: [
+            Icon(
+              Icons.warning,
+              color: Colors.orange,
+              size: 16,
+            ),
+            SizedBox(width: 4,),
+            Text(
+              'Only $seatsAvailible seats available',
+              style: GoogleFonts.plusJakartaSans(
+                textStyle: TextStyle(
+                  color: Colors.orange,
+                  fontSize: 13,
+                )
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      child: Row(
+        children: [
+          Icon(
+            Icons.check_circle,
+            color: Color(0xFF007741),
+            size: 16,
+          ),
+          SizedBox(width: 4,),
+          Text(
+            '$seatsAvailible seats available',
+            style: GoogleFonts.plusJakartaSans(
+              textStyle: TextStyle(
+                color: Color(0xFF007741),
+                fontSize: 13,
+              )
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,86 +265,311 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
       body: Column(
         children: [
           TripDetailsCard(widget: widget),
-          SizedBox(height: 16,),
-          SizedBox(
-            height: 50,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: _activeFilters.length + 1, //Plus one because of the extra permanent filter chip
-              itemBuilder: (context, index) {
-                if(index == 0) {
-                  return Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8),
-                    child: Container(
-                      padding: EdgeInsets.all(13),
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.rectangle,
-                        border: Border.all(
-                          color: Color(0xFFE9ECEF)
-                        ),
-                        borderRadius: BorderRadius.all(
-                          Radius.circular(12)
+          Expanded(
+            child: InkWell(
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (context) => SelectSeatsScreen()));
+              },
+              child: ListView.builder(
+                itemCount: zambianTripsMockData.length + 1,
+                itemBuilder: (context, index) {
+                  if(index == 0) {
+                    return FilterChips(activeFilters: _activeFilters);
+                  }
+              
+                  final tripIndex = index - 1;
+                  return Container(
+                    margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.12),
+                          blurRadius: 24,
+                          offset: Offset(0, 8)
                         )
-                      ),
-                      child: Wrap(
-                        spacing: 6,
+                      ]
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          Icon(
-                            Icons.tune_outlined,
-                            color: Color(0xFF1C3D6E),
-                            size: 18,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 8,
+                                children: [
+                                  Container(
+                                    width: 55,
+                                    height: 55,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: Border.all(
+                                      color: Color(0xFFCBD5E1)
+                                      )
+                                    ),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(6),
+                                      child: Image.network(
+                                        zambianTripsMockData[tripIndex].imgUrl,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    zambianTripsMockData[tripIndex].operatorName,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      textStyle: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: const Color(0xFF1C3D6E) 
+                                      )
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Wrap(
+                                alignment: WrapAlignment.end,
+                                spacing: 8,
+                                children: zambianTripsMockData[tripIndex].busAmenities.map((amenity) {
+                                  return Icon(
+                                    _getAmenityIcon(amenity),
+                                    size: 18,
+                                    color: Color(0xFF6B7280),
+                                  );
+                                }).toList(),
+                              ),
+                            ],
                           ),
-                          Text(
-                            'Filters',
-                            style: GoogleFonts.plusJakartaSans(
-                              textStyle: TextStyle(
-                                color: Color(0xFF1C3D6E),
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600
+                          SizedBox(height: 12,),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    zambianTripsMockData[tripIndex].tripStartTime,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      textStyle: TextStyle(
+                                        color: Color(0xFF1C3D6E),
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    widget.from,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      textStyle: TextStyle(
+                                        color: Color(0xFF1C3D6E),
+                                        fontSize: 13,
+                                      )
+                                    ),
+                                  )
+                                ],
+                              ),
+                              Column(
+                                children: [
+                                  Text(
+                                    zambianTripsMockData[tripIndex].tripDuration,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      textStyle: TextStyle(
+                                        color: Color(0xFF6B7280),
+                                        fontSize: 13,
+                                      )
+                                    ),
+                                  ),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.radio_button_unchecked_outlined,
+                                        color: Color(0xFF6B7280),
+                                        size: 8,
+                                      ),
+                                      SizedBox(width: 2,),
+                                      Text(
+                                        '--------------',
+                                        style: TextStyle(
+                                          color: Color(0xFF6B7280)
+                                        ),
+                                      ),
+                                      SizedBox(width: 2,),
+                                      Container(
+                                        height: 8,
+                                        width: 8,
+                                        decoration: BoxDecoration(
+                                          color: Color(0xFF6B7280),
+                                          shape: BoxShape.circle
+                                        )
+                                      )
+                                    ],
+                                  ),
+                                  Text(
+                                    zambianTripsMockData[tripIndex].tripStops,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      textStyle: TextStyle(
+                                        color: Color(0xFF6B7280),
+                                        fontSize: 13
+                                      )
+                                    ),
+                                  )
+                                ],
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    '12:30', //Calculated Arival time using trip start time and duration
+                                    style: GoogleFonts.plusJakartaSans(
+                                      textStyle: TextStyle(
+                                        color: Color(0xFF1C3D6E),
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    widget.to,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      textStyle: TextStyle(
+                                        color: Color(0xFF1C3D6E),
+                                        fontSize: 13,
+                                      )
+                                    ),
+                                  )
+                                ],
                               )
-                            ),
+                            ],
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 32),
+                            child: Divider(height: 1,),
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              _getAvailability(zambianTripsMockData[tripIndex].availibleSeats),
+                              Text(
+                                'K ${zambianTripsMockData[tripIndex].tripPrice}',
+                                style: GoogleFonts.plusJakartaSans(
+                                  textStyle: TextStyle(
+                                    color: Color(0xFF1C3D6E),
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold
+                                  )
+                                ),
+                              )
+                            ],
                           )
                         ],
                       ),
-                    )
+                    ),
                   );
                 }
-
-                final filterText = _activeFilters[index - 1]; //We subtract to read correctly from the list
-                return Padding(
-                  padding: EdgeInsets.only(right: 8),
-                  child: Container(
-                    padding: EdgeInsets.all(13),
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.rectangle,
-                      border: Border.all(
-                        color: Color(0xFFE9ECEF)
-                      ),
-                      borderRadius: BorderRadius.all(
-                        Radius.circular(12)
-                      )
-                    ), 
-                    child: Text(
-                      filterText,
-                      style: GoogleFonts.plusJakartaSans(
-                        textStyle: TextStyle(
-                          color: Color(0xFF1C3D6E),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600
-                        )
-                      ),
-                    ),                     
-                  ),
-                );
-              },
+              ),
             ),
           )
         ],
       )
+    );
+  }
+}
+
+class FilterChips extends StatelessWidget {
+  const FilterChips({
+    super.key,
+    required List<String> activeFilters,
+  }) : _activeFilters = activeFilters;
+
+  final List<String> _activeFilters;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
+      child: SizedBox(
+        height: 50,
+        child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          itemCount: _activeFilters.length + 1, //Plus one because of the extra permanent filter chip
+          itemBuilder: (context, index) {
+            if(index == 0) {
+              return Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8),
+                child: Container(
+                  padding: EdgeInsets.all(13),
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.rectangle,
+                    border: Border.all(
+                      color: Color(0xFFE9ECEF)
+                    ),
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(12)
+                    )
+                  ),
+                  child: Wrap(
+                    spacing: 6,
+                    children: [
+                      Icon(
+                        Icons.tune_outlined,
+                        color: Color(0xFF1C3D6E),
+                        size: 18,
+                      ),
+                      Text(
+                        'Filters',
+                        style: GoogleFonts.plusJakartaSans(
+                          textStyle: TextStyle(
+                            color: Color(0xFF1C3D6E),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600
+                          )
+                        ),
+                      )
+                    ],
+                  ),
+                )
+              );
+            }
+      
+            final filterText = _activeFilters[index - 1]; //We subtract to read correctly from the list
+            return Padding(
+              padding: EdgeInsets.only(right: 8),
+              child: Container(
+                padding: EdgeInsets.all(13),
+                height: 36,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.rectangle,
+                  border: Border.all(
+                    color: Color(0xFFE9ECEF)
+                  ),
+                  borderRadius: BorderRadius.all(
+                    Radius.circular(12)
+                  )
+                ), 
+                child: Text(
+                  filterText,
+                  style: GoogleFonts.plusJakartaSans(
+                    textStyle: TextStyle(
+                      color: Color(0xFF1C3D6E),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600
+                    )
+                  ),
+                ),                     
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 }

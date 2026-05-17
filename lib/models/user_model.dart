@@ -4,5 +4,10 @@ class UserModel {
   String email;
   String profileUrl;
 
-  UserModel({required this.fullName, required this.uid, required this.email, required this.profileUrl});
+  UserModel({
+    required this.fullName, 
+    required this.uid, 
+    required this.email, 
+    required this.profileUrl
+  });
 }

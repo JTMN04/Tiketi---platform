@@ -4,15 +4,20 @@ class TripDetailsModel extends OperatorModel{
   String tripStartTime;
   String tripOrigin;
   String tripDestination;
+  String tripDuration;
+  String tripStops;
   int availibleSeats;
-  int tripPrice;
+  double tripPrice;
   
-  TripDetailsModel({required this.tripStartTime, required this.tripOrigin,
-                    required this.tripDestination, required this.availibleSeats,
-                    required this.tripPrice,
+  TripDetailsModel({
+    required this.tripStartTime, required this.tripOrigin,
+    required this.tripDestination, required this.availibleSeats,
+    required this.tripPrice, required this.tripDuration,
+    required this.tripStops,
                     
-                    required super.id,
-                    required super.operatorName,
-                    required super.imgUrl,
-                    required super.busAmenities});
+    required super.id,
+    required super.operatorName,
+    required super.imgUrl,
+    required super.busAmenities
+  });
 }
