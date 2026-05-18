@@ -4,6 +4,7 @@ import 'package:tiketi_plan_book_track/models/history_model.dart';
 import 'package:tiketi_plan_book_track/models/operator_model.dart';
 import 'package:tiketi_plan_book_track/models/user_model.dart';
 import 'package:tiketi_plan_book_track/screens/search_results_screen.dart';
+import 'package:intl/intl.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, title});
@@ -35,7 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFf8f9fa), // Add this line here
+      backgroundColor: const Color(0xFFf8f9fa),
       appBar: AppBar(
         title: Text(
           'Tiketi',
@@ -127,14 +128,41 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class SearchCard extends StatelessWidget {
+class SearchCard extends StatefulWidget {
   const SearchCard({
-    super.key, required this.fromController, required this.toController, required this.dateController
+    super.key, 
+    required this.fromController,
+    required this.toController,
+    required this.dateController
   });
 
   final TextEditingController fromController;
   final TextEditingController toController;
   final TextEditingController dateController;
+
+  @override
+  State<SearchCard> createState() => _SearchCardState();
+
+  
+}
+
+class _SearchCardState extends State<SearchCard> {
+  
+  DateTime? selectedDate;
+  Future<void> _selectDate() async {
+    final DateTime dateNow = DateTime.now();
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: dateNow,
+      firstDate: DateTime(dateNow.year),
+      lastDate: DateTime(dateNow.year + 1)
+    );
+
+    setState(() {
+      selectedDate = pickedDate;
+      widget.dateController.text = selectedDate != null ? DateFormat('MMM d, yyyy').format(selectedDate!) : '';
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -155,7 +183,7 @@ class SearchCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           TextField(
-            controller: fromController,
+            controller: widget.fromController,
             obscureText: false, 
             decoration: const InputDecoration(
               filled: true,
@@ -183,7 +211,7 @@ class SearchCard extends StatelessWidget {
           ),
           SizedBox(height: 12,),
           TextField(
-            controller: toController,
+            controller: widget.toController,
             obscureText: false, 
             decoration: const InputDecoration(
               filled: true,
@@ -211,7 +239,7 @@ class SearchCard extends StatelessWidget {
           ),
           SizedBox(height: 12,),
           TextField(
-            controller: dateController,
+            controller: widget.dateController,
             keyboardType: TextInputType.datetime,
             obscureText: false, 
             decoration: const InputDecoration(
@@ -235,8 +263,11 @@ class SearchCard extends StatelessWidget {
                 )
               ),
               prefixIcon: Icon(Icons.calendar_today_outlined),
-              labelText: 'MM/DD/2026' // Should get current year
-            )
+              labelText: 'mmm/d/yyyy', // Should get current year
+            ),
+            onTap: () {
+              _selectDate();
+            }
           ),
           SizedBox(height: 16,),
           SizedBox(
@@ -244,7 +275,7 @@ class SearchCard extends StatelessWidget {
             height: 56,
             child: FilledButton(
               onPressed: () {
-                if(fromController.text.trim().isEmpty || toController.text.trim().isEmpty || dateController.text.trim().isEmpty) {
+                if(widget.fromController.text.trim().isEmpty || widget.toController.text.trim().isEmpty || widget.dateController.text.trim().isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       backgroundColor: const Color(0xFFFEEBEE), 
@@ -264,7 +295,11 @@ class SearchCard extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => SearchResultsScreen(from: fromController.text.trim(), to: toController.text.trim(), dateOfTravel: dateController.text.trim(),),
+                      builder: (context) => SearchResultsScreen(
+                        from: widget.fromController.text.trim(), 
+                        to: widget.toController.text.trim(),
+                        dateOfTravel: DateFormat('MMM d, E').format(selectedDate!).trim(), //For saftey, send the year too and keep in the background. The database should be able to handle the year and ignore it when comparing dates for search results. This is just to make sure that if the user selects a date in the next year, we can still show them results for that date without any issues.
+                      ),
                     )
                   );
                 }               

@@ -10,7 +10,7 @@ import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
 //To Mock database data
  // Helper to easily randomize combinations of amenities
   List<String> _getRandomAmenities() {
-    final allAmenities = ['wifi', 'power', 'ac_unit', 'snacks'];
+    final allAmenities = ['wifi', 'power', 'ac_unit', 'snacks']; // Toilets can also be added as an amenity, but I left it out for now because not all buses have them and I wanted to have a good mix of amenities in the mock data.
     final random = Random();
     
     // Shuffles and takes a random amount of items (at least 1, up to all 3)
@@ -264,7 +264,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
       ),
       body: Column(
         children: [
-          TripDetailsCard(widget: widget),
+          TripDetailsCard(widget: widget, dateOfTravel: widget.dateOfTravel),
           Expanded(
             child: InkWell(
               onTap: () {
@@ -300,39 +300,51 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Wrap(
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                spacing: 8,
-                                children: [
-                                  Container(
-                                    width: 55,
-                                    height: 55,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(6),
-                                      border: Border.all(
-                                      color: Color(0xFFCBD5E1)
-                                      )
-                                    ),
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(6),
-                                      child: Image.network(
-                                        zambianTripsMockData[tripIndex].imgUrl,
-                                        fit: BoxFit.cover,
+                              /* 
+                              This layout uses 'Expanded' and 'Flexible' to prevent screen overflows. 'Expanded' limits 
+                              the left side row so it leaves room for the icons on the right. Inside it, 'Flexible' is 
+                              added around the Text widget to dynamically recalculate the available space. Instead of 
+                              forcing its way off the screen, 'Flexible' forces the operator name to comfortably wrap 
+                              into a second line or display an ellipsis (...) if it runs out of horizontal room.
+                              */
+                              Expanded(
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Container(
+                                      width: 55,
+                                      height: 55,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(6),
+                                        border: Border.all(
+                                        color: Color(0xFFCBD5E1)
+                                        )
+                                      ),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(6),
+                                        child: Image.network(
+                                          zambianTripsMockData[tripIndex].imgUrl,
+                                          fit: BoxFit.cover,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  Text(
-                                    zambianTripsMockData[tripIndex].operatorName,
-                                    style: GoogleFonts.plusJakartaSans(
-                                      textStyle: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                        color: const Color(0xFF1C3D6E) 
-                                      )
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Text(
+                                        zambianTripsMockData[tripIndex].operatorName,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          textStyle: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                            color: const Color(0xFF1C3D6E) 
+                                          )
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
+                              const SizedBox(width: 16),
                               Wrap(
                                 alignment: WrapAlignment.end,
                                 spacing: 8,
@@ -578,9 +590,11 @@ class TripDetailsCard extends StatelessWidget {
   const TripDetailsCard({
     super.key,
     required this.widget,
+    required this.dateOfTravel
   });
 
   final SearchResultsScreen widget;
+  final String dateOfTravel;
 
   @override
   Widget build(BuildContext context) {
@@ -591,39 +605,36 @@ class TripDetailsCard extends StatelessWidget {
         shape: BoxShape.rectangle
       ),
       child: ListTile(
-        title: Padding(
-          padding: const EdgeInsets.fromLTRB(0, 0, 0, 4),
-          child: Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            children: [
-              Text(
-                widget.from,
-                style: GoogleFonts.plusJakartaSans(
-                  textStyle: TextStyle(
-                    color: Color(0xFF1C3D6E),
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600
-                  )
-                ),
+        title: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          children: [
+            Text(
+              widget.from,
+              style: GoogleFonts.plusJakartaSans(
+                textStyle: TextStyle(
+                  color: Color(0xFF1C3D6E),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600
+                )
               ),
-              Icon(
-                Icons.arrow_forward,
-                color: Color(0xFF747780),
-                size: 20,
+            ),
+            Icon(
+              Icons.arrow_forward,
+              color: Color(0xFF747780),
+              size: 20,
+            ),
+            Text(
+              widget.to,
+              style: GoogleFonts.plusJakartaSans(
+                textStyle: TextStyle(
+                  color: Color(0xFF1C3D6E),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600
+                )
               ),
-              Text(
-                widget.to,
-                style: GoogleFonts.plusJakartaSans(
-                  textStyle: TextStyle(
-                    color: Color(0xFF1C3D6E),
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600
-                  )
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
         subtitle: Padding(
           padding: const EdgeInsets.fromLTRB(0, 4, 0, 0),
@@ -637,7 +648,7 @@ class TripDetailsCard extends StatelessWidget {
                 size: 20,
               ),
               Text(
-                'Oct 24, Tue',
+                dateOfTravel,
                 style: GoogleFonts.plusJakartaSans(
                   textStyle: TextStyle(
                     color:Color(0xFF1C3D6E),
