@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/models/user_model.dart';
 import 'package:tiketi_plan_book_track/screens/select_seats_screen.dart';
+import 'package:tiketi_plan_book_track/models/bus_type_model.dart';
 
 //To support the mock up database
 import 'dart:math';
@@ -21,85 +22,108 @@ import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
 
   // Your dataset containing TripDetailsModel instances
   final List<TripDetailsModel> zambianTripsMockData = [
+    // 1. Power Tools Logistics (Standard 3x2 Layout)
     TripDetailsModel(
-      tripStartTime: '05:00',
-      tripOrigin: 'Lusaka',
-
-      tripDestination: 'Kitwe',
-      tripDuration: '4h 30m',
-      tripStops: 'Direct',
-      availibleSeats: 3,
-      tripPrice: 280.00, // Price in ZMW
-      id: 'op_001',
+      id: 'PT-LUS-KTW-01',
       operatorName: 'Power Tools Logistics',
-      imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDWBhFU1m7MewEyw5hdhYnpvuiHXIQB6Xf5XQtb0GfTtiHB1lRPhUXUcMWSGTpE4bPsW9_zPrnsXhBxTgGX8FX1O5ZAcW77SLQf410lfqlWCBO_nxfhGoqO0uH1eZGDAVrCZpi6x5LHjlK1BtHDOFT3ec3ltS_R6uO1SJjXgEKhDhNMtUv7y0esj65-fGkh2jgRv1LFcWS7QyD_r5MT7uY_9_pX-lCvm_66WRMoBkau4Z-re8LR0JATWSShZLlZl7xW8_Y_waqp_9jg', 
-      busAmenities: _getRandomAmenities(),
-    ),
-    TripDetailsModel(
-      tripStartTime: '07:30',
-      tripOrigin: 'Lusaka',
-      tripDestination: 'Ndola',
-      tripDuration: '4h 30m',
-      tripStops: 'Direct',
-      availibleSeats: 14,
-      tripPrice: 260.00,
-      id: 'op_002',
-      operatorName: 'Euro Africa Bus Services',
       imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDfvKR9i4T4JlPBGxC3N8I4fbje3xJeqp9cH9MJ7YYfxBYVg1Q0sVk6o0Xt1G9OA2239V_5iIGy8NzSdw07drYseucnY78TxPERuJNbgQRWPHDbFPEKKWKjBWxhsqQeUl3RT2OkivU5MZjlHSJ7-DrPx9H_2ronAPXKh9citXZLXpqmA_KRGx1OrIkkgUkNcWjhzqIvx6vhTnIrX3a96rjrzhx8BeDn5FPOACQd3bXy_PwbV_-Nx91d0hlQ_hs8ThTfBlJG7XbCVW0u',
       busAmenities: _getRandomAmenities(),
-    ),
-    TripDetailsModel(
-      tripStartTime: '09:15',
+      tripStartTime: '05:00 AM',
       tripOrigin: 'Lusaka',
-      tripDestination: 'Livingstone',
-      tripDuration: '4h 30m',
-      tripStops: 'Direct',
-      availibleSeats: 5,
+      tripDestination: 'Kitwe',
+      tripDuration: '5h 30m',
+      tripStops: 'Kabwe, Lusaka',
+      availibleSeats: 32,
       tripPrice: 320.00,
-      id: 'op_003',
+      route: 'Lusaka to Kitwe via T2 & T3',
+      busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 5, aisleIndices: [2]),
+    ),
+
+    // 2. Euro Africa Bus Services (Luxury 2x2 Layout)
+    TripDetailsModel(
+      id: 'EA-KTW-LVS-02',
+      operatorName: 'Euro Africa Bus Services',
+      imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDWBhFU1m7MewEyw5hdhYnpvuiHXIQB6Xf5XQtb0GfTtiHB1lRPhUXUcMWSGTpE4bPsW9_zPrnsXhBxTgGX8FX1O5ZAcW77SLQf410lfqlWCBO_nxfhGoqO0uH1eZGDAVrCZpi6x5LHjlK1BtHDOFT3ec3ltS_R6uO1SJjXgEKhDhNMtUv7y0esj65-fGkh2jgRv1LFcWS7QyD_r5MT7uY_9_pX-lCvm_66WRMoBkau4Z-re8LR0JATWSShZLlZl7xW8_Y_waqp_9jg',
+      busAmenities: _getRandomAmenities(),
+      tripStartTime: '08:30 AM',
+      tripOrigin: 'Kitwe',
+      tripDestination: 'Livingstone',
+      tripDuration: '11h 45m',
+      tripStops: 'Ndola',
+      availibleSeats: 3,
+      tripPrice: 550.00,
+      route: 'Copperbelt to Southern Province Express',
+      busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 5, aisleIndices: [2])
+    ),
+
+    // 3. Mazhandu Family Bus (Spacious 2x3 Layout)
+    TripDetailsModel(
+      id: 'MFB-LUS-CHPT-03',
       operatorName: 'Mazhandu Family Bus',
       imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDWBhFU1m7MewEyw5hdhYnpvuiHXIQB6Xf5XQtb0GfTtiHB1lRPhUXUcMWSGTpE4bPsW9_zPrnsXhBxTgGX8FX1O5ZAcW77SLQf410lfqlWCBO_nxfhGoqO0uH1eZGDAVrCZpi6x5LHjlK1BtHDOFT3ec3ltS_R6uO1SJjXgEKhDhNMtUv7y0esj65-fGkh2jgRv1LFcWS7QyD_r5MT7uY_9_pX-lCvm_66WRMoBkau4Z-re8LR0JATWSShZLlZl7xW8_Y_waqp_9jg',
       busAmenities: _getRandomAmenities(),
-    ),
-    TripDetailsModel(
-      tripStartTime: '12:00',
-      tripOrigin: 'Kapiri Mposhi',
-      tripDestination: 'Lusaka',
-      tripDuration: '4h 30m',
+      tripStartTime: '06:15 AM',
+      tripOrigin: 'Lusaka',
+      tripDestination: 'Chipata',
+      tripDuration: '7h 15m',
       tripStops: 'Direct',
-      availibleSeats: 22,
-      tripPrice: 150.00,
-      id: 'op_004',
+      availibleSeats: 10,
+      tripPrice: 380.00,
+      route: 'Great East Road Transit',
+      busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 5, aisleIndices: [2]),
+    ),
+
+    // 4. Shalom Bus Services (Standard 3x2 Layout)
+    TripDetailsModel(
+      id: 'SBS-LUS-NDL-04',
       operatorName: 'Shalom Bus Services',
+      imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDfvKR9i4T4JlPBGxC3N8I4fbje3xJeqp9cH9MJ7YYfxBYVg1Q0sVk6o0Xt1G9OA2239V_5iIGy8NzSdw07drYseucnY78TxPERuJNbgQRWPHDbFPEKKWKjBWxhsqQeUl3RT2OkivU5MZjlHSJ7-DrPx9H_2ronAPXKh9citXZLXpqmA_KRGx1OrIkkgUkNcWjhzqIvx6vhTnIrX3a96rjrzhx8BeDn5FPOACQd3bXy_PwbV_-Nx91d0hlQ_hs8ThTfBlJG7XbCVW0u',
+      busAmenities: _getRandomAmenities(),
+      tripStartTime: '10:30 AM',
+      tripOrigin: 'Lusaka',
+      tripDestination: 'Ndola',
+      tripDuration: '4h 45m',
+      tripStops: 'Kabwe, Kapiri Mposhi',
+      availibleSeats: 22,
+      tripPrice: 300.00,
+      route: 'Lusaka to Copperbelt Midday Transit',
+      busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 5, aisleIndices: [2]),
+    ),
+
+    // 5. Likili Bus Transport (High Capacity 3x2 Layout)
+    TripDetailsModel(
+      id: 'LBT-LUS-MNS-05',
+      operatorName: 'Likili Bus Transport',
       imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDpVVywdhExX5DYOGZNQx54VamD_kp04KeDAUYi20FOTHiMjPCqnIUYd936n-w2yCbhukIvM26kgvqh_VwJMgI2TgLnk_d9_OdFc2YsR6FMua7eLMESZlAmtsT20YCKLr4IcBWSYgV9226zNoyEA3IdGVV1GWCY6prLTZ--FByF70R2tLEN4Svwc61gmM1OLcIX56ZxqRyaNYwXlwi_zQD_vHmTNTDVkc8JAdKSnoITRpTCVsPObsDCJ82PaFBaVmp2oVLTkD-itJJn',
       busAmenities: _getRandomAmenities(),
+      tripStartTime: '04:00 AM',
+      tripOrigin: 'Lusaka',
+      tripDestination: 'Mansa',
+      tripDuration: '10h 30m',
+      tripStops: 'Kabwe',
+      availibleSeats: 41,
+      tripPrice: 420.00,
+      route: 'Luapula Province Highway Express',
+      busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 5, aisleIndices: [2]),
     ),
+
+    // 6. Wada Chovu Transport (Standard 2x3 Layout)
     TripDetailsModel(
-      tripStartTime: '14:45',
-      tripOrigin: 'Kitwe',
-      tripDestination: 'Solwezi',
-      tripDuration: '4h 30m',
-      tripStops: 'Direct',
-      availibleSeats: 2,
-      tripPrice: 210.00,
-      id: 'op_005',
+      id: 'WCT-SOL-LUS-06',
       operatorName: 'Wada Chovu Transport',
       imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDfvKR9i4T4JlPBGxC3N8I4fbje3xJeqp9cH9MJ7YYfxBYVg1Q0sVk6o0Xt1G9OA2239V_5iIGy8NzSdw07drYseucnY78TxPERuJNbgQRWPHDbFPEKKWKjBWxhsqQeUl3RT2OkivU5MZjlHSJ7-DrPx9H_2ronAPXKh9citXZLXpqmA_KRGx1OrIkkgUkNcWjhzqIvx6vhTnIrX3a96rjrzhx8BeDn5FPOACQd3bXy_PwbV_-Nx91d0hlQ_hs8ThTfBlJG7XbCVW0u',
       busAmenities: _getRandomAmenities(),
+      tripStartTime: '06:00 AM',
+      tripOrigin: 'Solwezi',
+      tripDestination: 'Lusaka',
+      tripDuration: '9h 15m',
+      tripStops: 'Ndola',
+      availibleSeats: 19,
+      tripPrice: 400.00,
+      route: 'North-Western Province to Lusaka Trunk Route',
+      busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 5, aisleIndices: [2]),
     ),
-    TripDetailsModel(
-      tripStartTime: '18:30',
-      tripOrigin: 'Lusaka',
-      tripDestination: 'Chipata',
-      tripDuration: '4h 30m',
-      tripStops: 'Direct',
-      availibleSeats: 8,
-      tripPrice: 350.00,
-      id: 'op_006',
-      operatorName: 'Jonda Bus Services',
-      imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDpVVywdhExX5DYOGZNQx54VamD_kp04KeDAUYi20FOTHiMjPCqnIUYd936n-w2yCbhukIvM26kgvqh_VwJMgI2TgLnk_d9_OdFc2YsR6FMua7eLMESZlAmtsT20YCKLr4IcBWSYgV9226zNoyEA3IdGVV1GWCY6prLTZ--FByF70R2tLEN4Svwc61gmM1OLcIX56ZxqRyaNYwXlwi_zQD_vHmTNTDVkc8JAdKSnoITRpTCVsPObsDCJ82PaFBaVmp2oVLTkD-itJJn',
-      busAmenities: _getRandomAmenities(),
-    ),
+
   ];
   //Mock up data ends here
   
@@ -141,6 +165,8 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
   //     }
   //   });
   // }
+
+  final int _numberOfPassengers = 1;
 
   IconData _getAmenityIcon(String amenityText) {
     switch(amenityText) {
@@ -266,19 +292,20 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
         children: [
           TripDetailsCard(widget: widget, dateOfTravel: widget.dateOfTravel),
           Expanded(
-            child: InkWell(
-              onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (context) => SelectSeatsScreen()));
-              },
-              child: ListView.builder(
-                itemCount: zambianTripsMockData.length + 1,
-                itemBuilder: (context, index) {
-                  if(index == 0) {
-                    return FilterChips(activeFilters: _activeFilters);
-                  }
-              
-                  final tripIndex = index - 1;
-                  return Container(
+            child: ListView.builder(
+              itemCount: zambianTripsMockData.length + 1,
+              itemBuilder: (context, index) {
+                if(index == 0) {
+                  return FilterChips(activeFilters: _activeFilters);
+                }
+            
+                final tripIndex = index - 1;
+                final tripData = zambianTripsMockData[tripIndex];
+                return GestureDetector(
+                  onTap: () {
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => SelectSeatsScreen(tripData: tripData, numberOfPassengers: _numberOfPassengers)));
+                  },
+                  child: Container(
                     margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     decoration: BoxDecoration(
                       color: Colors.white,
@@ -365,14 +392,28 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    zambianTripsMockData[tripIndex].tripStartTime,
-                                    style: GoogleFonts.plusJakartaSans(
-                                      textStyle: TextStyle(
-                                        color: Color(0xFF1C3D6E),
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.bold
+                                  RichText(
+                                    text: TextSpan(
+                                      style: GoogleFonts.plusJakartaSans(
+                                        textStyle: TextStyle(
+                                          color: Color(0xFF1C3D6E),
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.bold
+                                        ),
                                       ),
+                                      children: [
+                                        TextSpan(
+                                          text: zambianTripsMockData[tripIndex].tripStartTime.substring(0,6), //Leave space at the end
+                                        ),
+                                        TextSpan(
+                                          text: zambianTripsMockData[tripIndex].tripStartTime.substring(6),
+                                          style: GoogleFonts.plusJakartaSans(
+                                            textStyle: TextStyle(
+                                              fontSize: 13
+                                            )
+                                          )
+                                        )
+                                      ]
                                     ),
                                   ),
                                   Text(
@@ -386,65 +427,91 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                                   )
                                 ],
                               ),
-                              Column(
-                                children: [
-                                  Text(
-                                    zambianTripsMockData[tripIndex].tripDuration,
-                                    style: GoogleFonts.plusJakartaSans(
-                                      textStyle: TextStyle(
-                                        color: Color(0xFF6B7280),
-                                        fontSize: 13,
-                                      )
-                                    ),
-                                  ),
-                                  Row(
+                              Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 30),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment: CrossAxisAlignment.center,
                                     children: [
-                                      Icon(
-                                        Icons.radio_button_unchecked_outlined,
-                                        color: Color(0xFF6B7280),
-                                        size: 8,
-                                      ),
-                                      SizedBox(width: 2,),
                                       Text(
-                                        '--------------',
-                                        style: TextStyle(
-                                          color: Color(0xFF6B7280)
+                                        zambianTripsMockData[tripIndex].tripDuration,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          textStyle: const TextStyle(
+                                            color: Color(0xFF6B7280),
+                                            fontSize: 13,
+                                          )
                                         ),
                                       ),
-                                      SizedBox(width: 2,),
-                                      Container(
-                                        height: 8,
-                                        width: 8,
-                                        decoration: BoxDecoration(
-                                          color: Color(0xFF6B7280),
-                                          shape: BoxShape.circle
-                                        )
-                                      )
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          const Icon(
+                                            Icons.radio_button_unchecked_outlined,
+                                            color: Color(0xFF6B7280),
+                                            size: 8,
+                                          ),
+                                          
+                                          //This stretches to fill the space perfectly and draws a clean line
+                                          const Expanded(
+                                            child: Padding(
+                                              padding: EdgeInsets.symmetric(horizontal: 4.0),
+                                              child: Divider(
+                                                thickness: 1.5,
+                                                color: Color(0xFFCBD5E1),
+                                              ),
+                                            ),
+                                          ),
+                                          
+                                          Container(
+                                            height: 8,
+                                            width: 8,
+                                            decoration: const BoxDecoration(
+                                              color: Color(0xFF6B7280),
+                                              shape: BoxShape.circle,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      Text(
+                                        zambianTripsMockData[tripIndex].tripStops,
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          textStyle: const TextStyle(
+                                            color: Color(0xFF6B7280),
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      ),
                                     ],
                                   ),
-                                  Text(
-                                    zambianTripsMockData[tripIndex].tripStops,
-                                    style: GoogleFonts.plusJakartaSans(
-                                      textStyle: TextStyle(
-                                        color: Color(0xFF6B7280),
-                                        fontSize: 13
-                                      )
-                                    ),
-                                  )
-                                ],
+                                ),
                               ),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
-                                  Text(
-                                    '12:30', //Calculated Arival time using trip start time and duration
-                                    style: GoogleFonts.plusJakartaSans(
-                                      textStyle: TextStyle(
-                                        color: Color(0xFF1C3D6E),
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.bold
+                                  RichText(
+                                    text: TextSpan(
+                                      style: GoogleFonts.plusJakartaSans(
+                                        textStyle: TextStyle(
+                                          color: Color(0xFF1C3D6E),
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.bold
+                                        ),
                                       ),
-                                    ),
+                                      children: [
+                                        const TextSpan(
+                                          text: '12:30 ', //Calculated Arival time using trip start time and duration
+                                        ),
+                                        
+                                        TextSpan(
+                                          text: 'PM', //From calculated arivaltime
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 13
+                                          )
+                                        )
+                                      ]
+                                    )
                                   ),
                                   Text(
                                     widget.to,
@@ -482,9 +549,9 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                         ],
                       ),
                     ),
-                  );
-                }
-              ),
+                  ),
+                );
+              }
             ),
           )
         ],

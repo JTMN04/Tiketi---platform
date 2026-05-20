@@ -5,6 +5,149 @@ import 'package:tiketi_plan_book_track/models/operator_model.dart';
 import 'package:tiketi_plan_book_track/models/user_model.dart';
 import 'package:tiketi_plan_book_track/screens/search_results_screen.dart';
 import 'package:intl/intl.dart';
+import 'package:tiketi_plan_book_track/models/bus_type_model.dart';
+
+const List<String> zambianLocations = [
+  // --- Central Province ---
+  'Chibombo',
+  'Chisamba',
+  'Chitambo',
+  'Itezhi-Tezhi',
+  'Kabwe',
+  'Kapiri Mposhi',
+  'Luano',
+  'Mkushi',
+  'Mumbwa',
+  'Ngabwe',
+  'Serenje',
+  'Shibuyunji',
+
+  // --- Copperbelt Province ---
+  'Chililabombwe',
+  'Chingola',
+  'Kalulushi',
+  'Kitwe',
+  'Luanshya',
+  'Lufwanyama',
+  'Masaiti',
+  'Mpongwe',
+  'Mufulira',
+  'Ndola',
+
+  // --- Eastern Province ---
+  'Chadiza',
+  'Chama',
+  'Chasefu',
+  'Chipangali',
+  'Chipata',
+  'Kasenengwa',
+  'Katete',
+  'Lumezi',
+  'Lundazi',
+  'Lusangazi',
+  'Mambwe',
+  'Nyimba',
+  'Petauke',
+  'Sinda',
+  'Vubwi',
+
+  // --- Luapula Province ---
+  'Chembe',
+  'Chifunabuli',
+  'Chipili',
+  'Kawambwa',
+  'Lunga',
+  'Mansa',
+  'Milenge',
+  'Mwansabombwe',
+  'Mwense',
+  'Nchelenge',
+  'Samfya',
+
+  // --- Lusaka Province ---
+  'Chilanga',
+  'Chongwe',
+  'Kafue',
+  'Luangwa',
+  'Lusaka',
+  'Rufunsa',
+
+  // --- Muchinga Province ---
+  'Chinsali',
+  'Isoka',
+  'Kanchibiya',
+  'Lavushimanda',
+  'Mafinga',
+  'Mpika',
+  'Nakonde',
+  'Shiwang\'andu',
+
+  // --- Northern Province ---
+  'Chilubi',
+  'Kaputa',
+  'Kasama',
+  'Luwingu',
+  'Mbala',
+  'Mporokoso',
+  'Mpulungu',
+  'Mungwi',
+  'Nsama',
+  'Senga Hill',
+
+  // --- North-Western Province ---
+  'Chavuma',
+  'Ikelenge',
+  'Kabompo',
+  'Kalumbila',
+  'Kasempa',
+  'Manyinga',
+  'Mufumbwe',
+  'Mushindamo',
+  'Mwinilunga',
+  'Solwezi',
+  'Zambezi',
+
+  // --- Southern Province ---
+  'Chikankata',
+  'Choma',
+  'Gwembe',
+  'Kalomo',
+  'Kazungula',
+  'Livingstone',
+  'Mazabuka',
+  'Monze',
+  'Namwala',
+  'Pemba',
+  'Siavonga',
+  'Sinazongwe',
+  'Zimba',
+
+  // --- Western Province ---
+  'Kalabo',
+  'Kaoma',
+  'Limulunga',
+  'Luampa',
+  'Lukulu',
+  'Mitete',
+  'Mongu',
+  'Mulobezi',
+  'Mwandi',
+  'Nkeyema',
+  'Nalolo',
+  'Senanga',
+  'Sesheke',
+  'Shang\'ombo',
+  'Sikongo',
+  'Sioma',
+
+  // --- Key Commercial border posts & Transit Areas ---
+  'Chirundu',
+  'Chanida',
+  'Mwenda',
+  'Kashiba',
+  'Mokambo'
+];
+
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, title});
@@ -21,6 +164,7 @@ class _HomeScreenState extends State<HomeScreen> {
     email: 'tiketiUser@gmail.com', 
     profileUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM'
   );
+
   final TextEditingController _fromController = TextEditingController();
   final TextEditingController _toController = TextEditingController();
   final TextEditingController _dateController = TextEditingController();
@@ -182,61 +326,101 @@ class _SearchCardState extends State<SearchCard> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          TextField(
-            controller: widget.fromController,
-            obscureText: false, 
-            decoration: const InputDecoration(
-              filled: true,
-              fillColor: Color(0xFFf3f4f5),
-              enabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(
-                  color: Color(0xFFf3f4f5)
-                ),
-                borderRadius: BorderRadius.all(
-                  Radius.circular(12)
-                ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.all(
-                  Radius.circular(12),
-                ),
-                borderSide: BorderSide(
-                  color: Color(0xFF2D2974),
-                  width: 2,
+          Autocomplete<String>(
+            optionsBuilder: (TextEditingValue textEditingValue) {
+              if(textEditingValue.text == '') {
+                return const Iterable<String>.empty();
+              }
+
+              return zambianLocations.where((String town) {
+                return town.toLowerCase().contains(textEditingValue.text.toLowerCase());
+              });
+            },
+            onSelected: (String selection) {
+              widget.fromController.text = selection;
+            },
+            fieldViewBuilder: (context, textController, focusNode, onFieldSubmitted) {
+              textController.text = widget.fromController.text;
+              textController.addListener(() => widget.fromController.text = textController.text);
+
+              return TextField(
+                controller: textController,
+                focusNode: focusNode,
+                obscureText: false, 
+                decoration: const InputDecoration(
+                  filled: true,
+                  fillColor: Color(0xFFf3f4f5),
+                  enabledBorder: OutlineInputBorder(
+                    borderSide: BorderSide(
+                      color: Color(0xFFf3f4f5)
+                    ),
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(12)
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(12),
+                    ),
+                    borderSide: BorderSide(
+                      color: Color(0xFF2D2974),
+                      width: 2,
+                    )
+                  ),
+                  prefixIcon: Icon(Icons.radio_button_unchecked),
+                  labelText: 'From'
                 )
-              ),
-              prefixIcon: Icon(Icons.radio_button_unchecked),
-              labelText: 'From'
-            )
+              );
+            } ,
           ),
           SizedBox(height: 12,),
-          TextField(
-            controller: widget.toController,
-            obscureText: false, 
-            decoration: const InputDecoration(
-              filled: true,
-              fillColor: Color(0xFFf3f4f5),
-              enabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(
-                  color: Color(0xFFf3f4f5)
-                ),
-                borderRadius: BorderRadius.all(
-                  Radius.circular(12)
-                ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.all(
-                  Radius.circular(12),
-                ),
-                borderSide: BorderSide(
-                  color: Color(0xFF2D2974),
-                  width: 2,
+          Autocomplete<String>(
+            optionsBuilder: (TextEditingValue textEditingValue) {
+              if(textEditingValue.text == '') {
+                return const Iterable<String>.empty();
+              }
+
+              return zambianLocations.where((String town) {
+                return town.toLowerCase().contains(textEditingValue.text.toLowerCase());
+              });
+            },
+            onSelected: (String selection) {
+              widget.toController.text = selection;
+            },
+            fieldViewBuilder: (context, textController, focusNode, onFieldSubmitted) {
+              textController.text = widget.toController.text;
+              textController.addListener(() => widget.toController.text = textController.text);
+
+              return TextField(
+                controller: textController,
+                focusNode: focusNode,
+                obscureText: false, 
+                decoration: const InputDecoration(
+                  filled: true,
+                  fillColor: Color(0xFFf3f4f5),
+                  enabledBorder: OutlineInputBorder(
+                    borderSide: BorderSide(
+                      color: Color(0xFFf3f4f5)
+                    ),
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(12)
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(12),
+                    ),
+                    borderSide: BorderSide(
+                      color: Color(0xFF2D2974),
+                      width: 2,
+                    )
+                  ),
+                  prefixIcon: Icon(Icons.location_on_outlined),
+                  labelText: 'To'
                 )
-              ),
-              prefixIcon: Icon(Icons.location_on_outlined),
-              labelText: 'To'
-            )
-          ),
+              );
+            }
+          ),          
           SizedBox(height: 12,),
           TextField(
             controller: widget.dateController,
@@ -281,7 +465,23 @@ class _SearchCardState extends State<SearchCard> {
                       backgroundColor: const Color(0xFFFEEBEE), 
                       behavior: SnackBarBehavior.floating,
                       content: Text(
-                        'Please fill in all fields (From, To, and Date)',
+                        'Please fill in all fields (From, To, and Date).',
+                        style: GoogleFonts.plusJakartaSans(
+                          textStyle: TextStyle(
+                            color: Color(0xFFBC0101),
+                            fontWeight: FontWeight.w500
+                          )
+                        ),
+                      ),
+                    )
+                  );
+                } else if(widget.fromController.text == widget.toController.text) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      backgroundColor: const Color(0xFFFEEBEE), 
+                      behavior: SnackBarBehavior.floating,
+                      content: Text(
+                        'Starting point and destination locations cannot be the same.',
                         style: GoogleFonts.plusJakartaSans(
                           textStyle: TextStyle(
                             color: Color(0xFFBC0101),
@@ -413,9 +613,32 @@ class PopularOperatorsCard extends StatefulWidget {
 class _PopularOperatorsCardState extends State<PopularOperatorsCard> {
   //To mimic data from the database
   final List<OperatorModel> operatorCards = [
-    OperatorModel(operatorName: 'PowerTools', imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDfvKR9i4T4JlPBGxC3N8I4fbje3xJeqp9cH9MJ7YYfxBYVg1Q0sVk6o0Xt1G9OA2239V_5iIGy8NzSdw07drYseucnY78TxPERuJNbgQRWPHDbFPEKKWKjBWxhsqQeUl3RT2OkivU5MZjlHSJ7-DrPx9H_2ronAPXKh9citXZLXpqmA_KRGx1OrIkkgUkNcWjhzqIvx6vhTnIrX3a96rjrzhx8BeDn5FPOACQd3bXy_PwbV_-Nx91d0hlQ_hs8ThTfBlJG7XbCVW0u', rating: 4.5, reviews: 888, busAmenities: ['outlets'], id: 'op1'),
-    OperatorModel(operatorName: 'UBZ', imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDWBhFU1m7MewEyw5hdhYnpvuiHXIQB6Xf5XQtb0GfTtiHB1lRPhUXUcMWSGTpE4bPsW9_zPrnsXhBxTgGX8FX1O5ZAcW77SLQf410lfqlWCBO_nxfhGoqO0uH1eZGDAVrCZpi6x5LHjlK1BtHDOFT3ec3ltS_R6uO1SJjXgEKhDhNMtUv7y0esj65-fGkh2jgRv1LFcWS7QyD_r5MT7uY_9_pX-lCvm_66WRMoBkau4Z-re8LR0JATWSShZLlZl7xW8_Y_waqp_9jg', rating: 5.0, reviews: 1033, busAmenities: ['wifi', 'outlets'], id: 'op2'),
-    OperatorModel(operatorName: 'Likili', imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDpVVywdhExX5DYOGZNQx54VamD_kp04KeDAUYi20FOTHiMjPCqnIUYd936n-w2yCbhukIvM26kgvqh_VwJMgI2TgLnk_d9_OdFc2YsR6FMua7eLMESZlAmtsT20YCKLr4IcBWSYgV9226zNoyEA3IdGVV1GWCY6prLTZ--FByF70R2tLEN4Svwc61gmM1OLcIX56ZxqRyaNYwXlwi_zQD_vHmTNTDVkc8JAdKSnoITRpTCVsPObsDCJ82PaFBaVmp2oVLTkD-itJJn', rating: 3.5, reviews: 1033, busAmenities: [], id: 'op3'),
+    OperatorModel(
+      operatorName: 'PowerTools', 
+      imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDfvKR9i4T4JlPBGxC3N8I4fbje3xJeqp9cH9MJ7YYfxBYVg1Q0sVk6o0Xt1G9OA2239V_5iIGy8NzSdw07drYseucnY78TxPERuJNbgQRWPHDbFPEKKWKjBWxhsqQeUl3RT2OkivU5MZjlHSJ7-DrPx9H_2ronAPXKh9citXZLXpqmA_KRGx1OrIkkgUkNcWjhzqIvx6vhTnIrX3a96rjrzhx8BeDn5FPOACQd3bXy_PwbV_-Nx91d0hlQ_hs8ThTfBlJG7XbCVW0u', 
+      rating: 4.5, 
+      reviews: 888, 
+      busAmenities: ['outlets'],
+      id: 'op1',
+      busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 6, aisleIndices: [3])
+    ),
+    OperatorModel(
+      operatorName: 'UBZ', 
+      imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDWBhFU1m7MewEyw5hdhYnpvuiHXIQB6Xf5XQtb0GfTtiHB1lRPhUXUcMWSGTpE4bPsW9_zPrnsXhBxTgGX8FX1O5ZAcW77SLQf410lfqlWCBO_nxfhGoqO0uH1eZGDAVrCZpi6x5LHjlK1BtHDOFT3ec3ltS_R6uO1SJjXgEKhDhNMtUv7y0esj65-fGkh2jgRv1LFcWS7QyD_r5MT7uY_9_pX-lCvm_66WRMoBkau4Z-re8LR0JATWSShZLlZl7xW8_Y_waqp_9jg', 
+      rating: 5.0, 
+      reviews: 1033, 
+      busAmenities: ['wifi', 'outlets'], id: 'op2',
+      busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 6, aisleIndices: [3])
+    ),
+    OperatorModel(
+      operatorName: 'Likili', 
+      imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDpVVywdhExX5DYOGZNQx54VamD_kp04KeDAUYi20FOTHiMjPCqnIUYd936n-w2yCbhukIvM26kgvqh_VwJMgI2TgLnk_d9_OdFc2YsR6FMua7eLMESZlAmtsT20YCKLr4IcBWSYgV9226zNoyEA3IdGVV1GWCY6prLTZ--FByF70R2tLEN4Svwc61gmM1OLcIX56ZxqRyaNYwXlwi_zQD_vHmTNTDVkc8JAdKSnoITRpTCVsPObsDCJ82PaFBaVmp2oVLTkD-itJJn', 
+      rating: 3.5, 
+      reviews: 1033, 
+      busAmenities: [], 
+      id: 'op3',
+      busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 6, aisleIndices: [3])
+    ),
   ];
 
   @override
