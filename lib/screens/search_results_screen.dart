@@ -303,7 +303,10 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                 final tripData = zambianTripsMockData[tripIndex];
                 return GestureDetector(
                   onTap: () {
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => SelectSeatsScreen(tripData: tripData, numberOfPassengers: _numberOfPassengers)));
+                    Navigator.push(
+                      context, 
+                      MaterialPageRoute(
+                        builder: (context) => SelectSeatsScreen(tripData: tripData, numberOfPassengers: _numberOfPassengers)));
                   },
                   child: Container(
                     margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),

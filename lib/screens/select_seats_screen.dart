@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
-import 'package:tiketi_plan_book_track/models/user_model.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:tiketi_plan_book_track/screens/passenger_details_screen.dart';
 
 class SelectSeatsScreen extends StatefulWidget {
   final dynamic tripData;
@@ -14,18 +13,13 @@ class SelectSeatsScreen extends StatefulWidget {
 }
 
 class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
-  final _user = UserModel(
-    fullName: 'Justin Towa', 
-    uid: '', 
-    email: 'tiketiUser@gmail.com', 
-    profileUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM'
-  );
   
   late final bus = widget.tripData.busLayout;
   late final int totalGridCells = (bus.rows * bus.columns).toInt();
   //Mockup data from the database
   final List<int> _selectedSeats = [];
   final List<int> _alreadyBookedSeats =[3, 4, 12, 18, 19, 25];
+  int _seatCount = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +52,7 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
               // Handle profile button press
               setState(() {
                 _selectedSeats.clear();
+                _seatCount = 0;
               });
             },
             child: Text(
@@ -172,8 +167,10 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
                                 setState(() {
                                   if(isSelected) {
                                     _selectedSeats.remove(seatNumber);
+                                    _seatCount --;
                                   } else {
                                     _selectedSeats.add(seatNumber);
+                                    _seatCount ++;
                                   }                        
                                 });
                               },
@@ -218,21 +215,37 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
                   SizedBox(height: 32,),
                   Divider(height: 1,),
                   SizedBox(height: 16,),
-                  Text(
-                    'Rear',
-                    style: GoogleFonts.plusJakartaSans(
-                      textStyle: TextStyle(
-                        color: Color(0xFF6B7280),
-                        fontSize: 13
-                      )
-                    ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '$_seatCount seat(s)',
+                        style: GoogleFonts.plusJakartaSans(
+                          textStyle: TextStyle(
+                            color: Color(0xFF6B7280),
+                            fontSize: 13
+                          )
+                        ),
+                      ),
+                      Text(
+                        'Rear',
+                        style: GoogleFonts.plusJakartaSans(
+                          textStyle: TextStyle(
+                            color: Color(0xFF6B7280),
+                            fontSize: 13
+                          )
+                        ),
+                      ),
+                    ],
                   )
                 ],
               ),
             ),
           ),
           Container(
+            height: 200,
             width: double.infinity,
+            padding: EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
@@ -245,35 +258,110 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
               ]
             ),
             child: Column(
+              spacing: 5,
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                        'Selected seats',
-                        style: GoogleFonts.plusJakartaSans(
-                          textStyle: TextStyle(
-                            color: Color(0xFF6B7280),
-                            fontSize: 13
-                          )
-                        ),
+                      'Selected seats',
+                      style: GoogleFonts.plusJakartaSans(
+                        textStyle: TextStyle(
+                          color: Color(0xFF6B7280),
+                          fontSize: 13
+                        )
                       ),
-                        
-                  Row(
-                    children:_selectedSeats.map((selected) {
-                        return Text(
-                          '$selected',
-                          style: GoogleFonts.plusJakartaSans(
-                            textStyle: TextStyle(
-                              color: Color(0xFF6B7280),
-                              fontSize: 13
-                            )
-                          ),
-                        );
-                      }).toList()
-                  ),
+                    ), 
+                    Text(
+                      'Total',
+                      style: GoogleFonts.plusJakartaSans(
+                        textStyle: TextStyle(
+                          color: Color(0xFF6B7280),
+                          fontSize: 13
+                        )
+                      ),
+                    ),    
                   ],
                 ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(
+                      child: Wrap(
+                        children:_selectedSeats.map((selected) {
+                          return Text(
+                            '$selected, ',
+                            style: GoogleFonts.plusJakartaSans(
+                              textStyle: TextStyle(
+                                color: Color(0xFF1C3D6E),
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold
+                              )
+                            ),
+                          );
+                        }).toList()
+                      ),
+                    ),
+                    SizedBox(width: 25,),
+                    Text(
+                      'K ${widget.tripData.tripPrice * _seatCount}', //To calculate the total price
+                      style: GoogleFonts.plusJakartaSans(
+                        textStyle: TextStyle(
+                          color: Color(0xFF1C3D6E),
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold
+                        )
+                      ),
+                    )
+                  ],
+                ),
+                SizedBox(height: 16,),
+                FilledButton(
+                  onPressed: (){
+                    if(_selectedSeats.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          backgroundColor: const Color(0xFFFEEBEE), 
+                          behavior: SnackBarBehavior.floating,
+                          content: Text(
+                            'Please select a seat to continue.',
+                            style: GoogleFonts.plusJakartaSans(
+                              textStyle: TextStyle(
+                                color: Color(0xFFBC0101),
+                                fontWeight: FontWeight.w500
+                              )
+                            ),
+                          ),
+                        ),
+                      );
+                    } else {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => PassengerDetailsScreen()
+                        )
+                      );
+                    }
+                  },
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 60),
+                    backgroundColor: Color(0xFF2D2974),
+                    foregroundColor: Color(0xFFE7E8E9),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)
+                    )
+                  ),
+                  child: Text(
+                    'Comfirm Seats',
+                    style: GoogleFonts.plusJakartaSans(
+                      textStyle: TextStyle(
+                        color:  Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600
+                      )
+                    )
+                  )
+                )
               ],
             )
           )

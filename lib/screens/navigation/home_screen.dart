@@ -515,7 +515,7 @@ class _SearchCardState extends State<SearchCard> {
                 'Find Buses',
                 style: GoogleFonts.plusJakartaSans(
                   textStyle: TextStyle(
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
                   )
