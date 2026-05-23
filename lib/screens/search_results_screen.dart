@@ -33,6 +33,7 @@ import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
       tripDestination: 'Kitwe',
       tripDuration: '5h 30m',
       tripStops: 'Kabwe, Lusaka',
+      dateOfTravel: '',
       availibleSeats: 32,
       tripPrice: 320.00,
       route: 'Lusaka to Kitwe via T2 & T3',
@@ -50,6 +51,7 @@ import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
       tripDestination: 'Livingstone',
       tripDuration: '11h 45m',
       tripStops: 'Ndola',
+      dateOfTravel: '',
       availibleSeats: 3,
       tripPrice: 550.00,
       route: 'Copperbelt to Southern Province Express',
@@ -67,6 +69,7 @@ import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
       tripDestination: 'Chipata',
       tripDuration: '7h 15m',
       tripStops: 'Direct',
+      dateOfTravel: '',
       availibleSeats: 10,
       tripPrice: 380.00,
       route: 'Great East Road Transit',
@@ -84,6 +87,7 @@ import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
       tripDestination: 'Ndola',
       tripDuration: '4h 45m',
       tripStops: 'Kabwe, Kapiri Mposhi',
+      dateOfTravel: '',
       availibleSeats: 22,
       tripPrice: 300.00,
       route: 'Lusaka to Copperbelt Midday Transit',
@@ -101,6 +105,7 @@ import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
       tripDestination: 'Mansa',
       tripDuration: '10h 30m',
       tripStops: 'Kabwe',
+      dateOfTravel: '',
       availibleSeats: 41,
       tripPrice: 420.00,
       route: 'Luapula Province Highway Express',
@@ -118,6 +123,7 @@ import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
       tripDestination: 'Lusaka',
       tripDuration: '9h 15m',
       tripStops: 'Ndola',
+      dateOfTravel: '',
       availibleSeats: 19,
       tripPrice: 400.00,
       route: 'North-Western Province to Lusaka Trunk Route',
@@ -166,7 +172,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
   //   });
   // }
 
-  final int _numberOfPassengers = 1;
+  int _numberOfPassengers = 1;
 
   IconData _getAmenityIcon(String amenityText) {
     switch(amenityText) {
@@ -303,6 +309,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                 final tripData = zambianTripsMockData[tripIndex];
                 return GestureDetector(
                   onTap: () {
+                    tripData.dateOfTravel = widget.dateOfTravel; // to set the date of the trip as part of the trip data
                     Navigator.push(
                       context, 
                       MaterialPageRoute(

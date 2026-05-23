@@ -6,6 +6,7 @@ class TripDetailsModel extends OperatorModel{
   final String tripDestination;
   final String tripDuration;
   final String tripStops;
+  String dateOfTravel;
   final int availibleSeats;
   final double tripPrice;
   final String route;
@@ -15,6 +16,7 @@ class TripDetailsModel extends OperatorModel{
     required this.tripStartTime, 
     required this.tripOrigin,
     required this.tripDestination, 
+    required this.dateOfTravel,
     required this.availibleSeats,
     required this.tripPrice, 
     required this.tripDuration,

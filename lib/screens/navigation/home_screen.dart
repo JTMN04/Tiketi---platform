@@ -459,6 +459,7 @@ class _SearchCardState extends State<SearchCard> {
             height: 56,
             child: FilledButton(
               onPressed: () {
+                FocusManager.instance.primaryFocus?.unfocus();
                 if(widget.fromController.text.trim().isEmpty || widget.toController.text.trim().isEmpty || widget.dateController.text.trim().isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
