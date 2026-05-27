@@ -375,7 +375,12 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => PassengerDetailsScreen(tripData: widget.tripData, selectedSeats: _selectedSeats, numberOfPassengers: theNumberOfPassangers,)
+                          builder: (context) => PassengerDetailsScreen(
+                            tripData: widget.tripData, 
+                            selectedSeats: _selectedSeats, 
+                            numberOfPassengers: theNumberOfPassangers,
+                            totalSeatPrice: widget.tripData.tripPrice * _seatCount,
+                          )
                         )
                       );
                     }
