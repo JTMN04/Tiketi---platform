@@ -38,6 +38,7 @@ class _PassengerDetailsScreenState extends State<PassengerDetailsScreen> {
   final List<bool> _isChecked = []; // To check state of copy details checkbox
   final List<PassengersModel> passengerDetails = [];
   String errorMassage = '';
+  bool isSubmited = false;
 
   //To show the error corespoding to the empty field
   void showErrorMassage(String errorMassage) {
@@ -64,7 +65,8 @@ class _PassengerDetailsScreenState extends State<PassengerDetailsScreen> {
       passengerDetails.add(PassengersModel(
         fullName: _fullNameControllers[i].text.trim(),
         email: i == 0? _emailController.text.trim():'',
-        phoneNumber: '+260 ${_phoneNumberControllers[i].text.trim()}'
+        phoneNumber: '+260 ${_phoneNumberControllers[i].text.trim()}',
+        seatNumber: widget.selectedSeats[i]
       ));      
     }
   }
@@ -402,7 +404,10 @@ class _PassengerDetailsScreenState extends State<PassengerDetailsScreen> {
                       }
                     }
                     if(errorMassage.isEmpty) {
-                      compilePassengerDetails();
+                      if(!isSubmited) { //To prevent multiple submission when the user click the button multiple times before the navigation happens
+                        compilePassengerDetails();
+                        isSubmited = true;
+                      }
                       Navigator.push(
                         context,
                         MaterialPageRoute(
