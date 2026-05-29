@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/models/passengers_model.dart';
+import 'package:tiketi_plan_book_track/screens/booking_comfirmation_screen.dart';
 
 class PaymentScreen extends StatefulWidget{
   final double totalSeatPrice;
@@ -94,7 +95,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
               ),
             ),
           ),
-          SizedBox(height: 16,),
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: TripSummaryCard(widget: widget, convenienceFee: convenienceFee),
@@ -187,7 +187,14 @@ class _PaymentScreenState extends State<PaymentScreen> {
               children: [
                 FilledButton(
                   onPressed: () {
-                    
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => BookingComfirmation(
+
+                        )
+                      )
+                    );
                   },
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(55, 60),
@@ -302,7 +309,7 @@ class TripSummaryCard extends StatelessWidget {
           ),
           SizedBox(height: 8,),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Text(
                 '${widget.tripData.dateOfTravel}, ${widget.tripData.tripStartTime}',
@@ -314,7 +321,7 @@ class TripSummaryCard extends StatelessWidget {
                   )
                 ),
               ),
-              SizedBox(width: 75,),
+              Spacer(),
               Expanded(
                 child: Text.rich(
                   TextSpan(
