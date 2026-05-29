@@ -228,7 +228,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               SizedBox(height: 16,),
               SearchCard(fromController: _fromController, toController: _toController, dateController: _dateController,),
-              SizedBox(height: 16,),
+              SizedBox(height: 24,),
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
@@ -242,12 +242,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   )
                 ),
               ), 
-              SizedBox(height: 16,),//Will depend on wheather there is recent searches or not
+              SizedBox(height: 16,),
               SizedBox(
                 height: 40,
-                child: RecentSearchesChips(),
+                child: RecentSearchesChips(),//Will depend on wheather there is recent searches or not
               ),
-              SizedBox(height: 16,),
+              SizedBox(height: 24,),
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
