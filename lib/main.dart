@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:tiketi_plan_book_track/components/bottom_nav_bar.dart';
-import 'package:tiketi_plan_book_track/screens/booking_comfirmation_screen.dart';
 
 void main() {
   runApp(const MyApp());

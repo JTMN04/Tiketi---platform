@@ -22,6 +22,23 @@ class PaymentScreen extends StatefulWidget{
 class _PaymentScreenState extends State<PaymentScreen> {
 
   final double convenienceFee = 5.00; // Assuming a fixed convenience fee for demonstration
+  dynamic bookingDetails;
+  bool hasCompiledBookingDetails = false;
+  
+  dynamic _compileBookingDetails() {
+    // Compile booking details into a structured format
+    bookingDetails = {
+      'tripOrigin': widget.tripData.tripOrigin,
+      'tripDestination': widget.tripData.tripDestination,
+      'dateOfTravel': widget.tripData.dateOfTravel,
+      'tripStartTime': widget.tripData.tripStartTime,
+      'passengers': widget.passengerDetails,
+      'totalAmount': widget.totalSeatPrice + convenienceFee,
+      'busOperator': widget.tripData.operatorName,
+      'busType': widget.tripData.busLayout.busName,
+    };
+    return bookingDetails;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -187,11 +204,16 @@ class _PaymentScreenState extends State<PaymentScreen> {
               children: [
                 FilledButton(
                   onPressed: () {
+                    if(!hasCompiledBookingDetails) {
+                      bookingDetails = _compileBookingDetails();
+                      print(bookingDetails); // For demonstration, printing the compiled booking details
+                      hasCompiledBookingDetails = true; // Ensure details are compiled only once
+                    }
                     Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (context) => BookingComfirmation(
-
+                          bookingDetails: bookingDetails, // Pass the compiled booking details to the confirmation screen
                         )
                       )
                     );
