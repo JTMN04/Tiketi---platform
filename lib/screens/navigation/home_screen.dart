@@ -6,6 +6,7 @@ import 'package:tiketi_plan_book_track/models/user_model.dart';
 import 'package:tiketi_plan_book_track/screens/search_results_screen.dart';
 import 'package:intl/intl.dart';
 import 'package:tiketi_plan_book_track/models/bus_type_model.dart';
+import 'package:tiketi_plan_book_track/services/storage_service.dart';
 
 const List<String> zambianLocations = [
   // --- Central Province ---
@@ -148,7 +149,6 @@ const List<String> zambianLocations = [
   'Mokambo'
 ];
 
-
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, title});
 
@@ -165,10 +165,38 @@ class _HomeScreenState extends State<HomeScreen> {
     phoneNumber: '+260 970212345',
     profileUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM'
   );
+  //To mimic data from the data base
+  List<HistoryChip> historyChips = [];
 
   final TextEditingController _fromController = TextEditingController();
   final TextEditingController _toController = TextEditingController();
   final TextEditingController _dateController = TextEditingController();
+
+  //Load search history from device
+  void _loadInitialHistory() async {
+    List<HistoryChip> savedSearch = await StorageService.getRecentSearches();
+    setState(() {
+      historyChips = savedSearch;
+    });
+  }
+
+  //Save search history to device
+  void _saveSearch({required String from, required String to, required String newDate}) async {
+    HistoryChip newSearch = HistoryChip(
+      from: from,
+      to: to,
+      date: newDate
+    );
+
+    await StorageService.saveSearch(newSearch);
+    _loadInitialHistory();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadInitialHistory();
+  }
 
   @override
   void dispose() {
@@ -227,26 +255,37 @@ class _HomeScreenState extends State<HomeScreen> {
                 )
               ),
               SizedBox(height: 16,),
-              SearchCard(fromController: _fromController, toController: _toController, dateController: _dateController,),
-              SizedBox(height: 24,),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Recent Searches',
-                  style: GoogleFonts.inter(
-                    textStyle: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF191c1d)
-                    )
-                  )
-                ),
-              ), 
-              SizedBox(height: 16,),
-              SizedBox(
-                height: 40,
-                child: RecentSearchesChips(),//Will depend on wheather there is recent searches or not
+              SearchCard(
+                fromController: _fromController, 
+                toController: _toController, 
+                dateController: _dateController,
+                saveSearch: _saveSearch,
               ),
+              if(historyChips.isNotEmpty) ...[ 
+                SizedBox(height: 24,),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Recent Searches',
+                    style: GoogleFonts.inter(
+                      textStyle: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF191c1d)
+                      )
+                    )
+                  ),
+                ), 
+                SizedBox(height: 16,),
+                SizedBox(
+                  height: 45,
+                  child: RecentSearchesHistoryChips(
+                    loadInitialHistory: _loadInitialHistory, 
+                    historyChips: historyChips,
+                    saveSearch: _saveSearch,
+                  ),//Will depend on wheather there is recent searches or not
+                ),
+              ],
               SizedBox(height: 24,),
               Align(
                 alignment: Alignment.centerLeft,
@@ -278,12 +317,18 @@ class SearchCard extends StatefulWidget {
     super.key, 
     required this.fromController,
     required this.toController,
-    required this.dateController
+    required this.dateController,
+    required this.saveSearch,
   });
 
   final TextEditingController fromController;
   final TextEditingController toController;
   final TextEditingController dateController;
+  final void Function({
+    required String from,
+    required String to,
+    required String newDate
+  }) saveSearch;
 
   @override
   State<SearchCard> createState() => _SearchCardState();
@@ -494,6 +539,11 @@ class _SearchCardState extends State<SearchCard> {
                     )
                   );
                 } else {
+                  widget.saveSearch(
+                    from: widget.fromController.text, 
+                    to: widget.toController.text, 
+                    newDate: widget.dateController.text
+                  );
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -531,48 +581,88 @@ class _SearchCardState extends State<SearchCard> {
   }
 }
 
-class RecentSearchesChips extends StatefulWidget {
-  const RecentSearchesChips({
+class RecentSearchesHistoryChips extends StatefulWidget {
+  const RecentSearchesHistoryChips({
     super.key,
+    required this.loadInitialHistory,
+    required this.saveSearch,
+    required this.historyChips
   });
 
+  final VoidCallback loadInitialHistory;
+  final Function ({
+    required String from,
+    required String to, 
+    required String newDate
+  }) saveSearch;
+  final List<HistoryChip> historyChips;
+
   @override
-  State<RecentSearchesChips> createState() => _RecentSearchesChipsState();  
+  State<RecentSearchesHistoryChips> createState() => _RecentSearchesHistoryChipsState();  
 }
 
-class _RecentSearchesChipsState extends State<RecentSearchesChips> {
-  //To mimic data from the data base
-  final List<HistoryChip> chips = [
-    HistoryChip(from: 'Lusaka', to: 'Livingstone', date: '12/12/2026'),
-    HistoryChip(from: 'Kitwe', to: 'Ndola', date: '21/06/2026'),
-    HistoryChip(from: 'Lusaka', to: 'Ndola', date: '24/11/2024'),
-    HistoryChip(from: 'Kasama', to: 'Nakonde', date: '15/08/2026'),
-    HistoryChip(from: 'Chipata', to: 'Kabwe', date: '22/04/2022')
-  ];
+class _RecentSearchesHistoryChipsState extends State<RecentSearchesHistoryChips> {
+  bool isPressed = false;
+
+  DateTime? selectedDate;
+  Future<void> _selectDate({required String from, required String to,}) async {
+    String newSearchDate = '';
+    final DateTime dateNow = DateTime.now();
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: dateNow,
+      firstDate: DateTime(dateNow.year),
+      lastDate: DateTime(dateNow.year + 1) // We add one year to make it possible to book within a year from the current one
+    );
+
+    setState(() {
+      if(!(pickedDate == null)) {
+        selectedDate = pickedDate;
+        newSearchDate = selectedDate != null ? DateFormat('MMM d, yyyy').format(selectedDate!) : '';
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => SearchResultsScreen(
+              from: from,
+              to: to,
+              dateOfTravel: newSearchDate 
+            ),
+          )
+        );
+        widget.saveSearch(from: from, to: to, newDate: newSearchDate);
+        isPressed = true;
+      } else {
+        isPressed = false;
+      }
+    });
+  }
+
+  
   int selectedChipIndex = -1;
   
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
       scrollDirection: Axis.horizontal,
-      itemCount: chips.length,
+      itemCount: widget.historyChips.length,
       itemBuilder: (context, index) {
         final isSelected = selectedChipIndex == index;
         return Padding(
           padding: const EdgeInsets.only(right: 8.0),
           child: GestureDetector(
             onTap: () {
-             setState(() {
+              _selectDate(from: widget.historyChips[index].from, to: widget.historyChips[index].to);
+              setState(() {
                 selectedChipIndex = index;
-             }); 
+              }); 
             },
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 24, vertical: 10),
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFF2D2974) : const Color(0xFFf3f4f5),
+                color: isSelected && isPressed ? const Color(0xFF2D2974) : const Color(0xFFf3f4f5),
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
-                  color: isSelected ? const Color(0xFF2D2974) : const Color(0xFFE9ECEF),
+                  color: isSelected && isPressed ? const Color(0xFF2D2974) : const Color(0xFFE9ECEF),
                 )
               ),
               child: Center(
@@ -581,16 +671,17 @@ class _RecentSearchesChipsState extends State<RecentSearchesChips> {
                   children: [
                     Icon(
                       Icons.schedule_outlined,
-                      color: isSelected ? Colors.white : Color(0xFF43474F),
+                      color: isSelected && isPressed ? Colors.white : Color(0xFF43474F),
+                      size: 20,
                     ),
                     SizedBox(width: 8),
                     Text(
-                      '${chips[index].from} → ${chips[index].to}',
+                      '${widget.historyChips[index].from} → ${widget.historyChips[index].to}',
                       style: GoogleFonts.plusJakartaSans(
                         textStyle: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: isSelected? Colors.white: Color(0xFF43474F)
+                          color: isSelected && isPressed? Colors.white: Color(0xFF43474F)
                         )
                       ),
                     ),
@@ -614,13 +705,13 @@ class PopularOperatorsCard extends StatefulWidget {
 
 class _PopularOperatorsCardState extends State<PopularOperatorsCard> {
   //To mimic data from the database
-  final List<OperatorModel> operatorCards = [
+  final List<OperatorModel> operatorCards = [ //A list of popular operators. This will be fetched from the database based on the most searched for or booked operators.
     OperatorModel(
       operatorName: 'PowerTools', 
       imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDfvKR9i4T4JlPBGxC3N8I4fbje3xJeqp9cH9MJ7YYfxBYVg1Q0sVk6o0Xt1G9OA2239V_5iIGy8NzSdw07drYseucnY78TxPERuJNbgQRWPHDbFPEKKWKjBWxhsqQeUl3RT2OkivU5MZjlHSJ7-DrPx9H_2ronAPXKh9citXZLXpqmA_KRGx1OrIkkgUkNcWjhzqIvx6vhTnIrX3a96rjrzhx8BeDn5FPOACQd3bXy_PwbV_-Nx91d0hlQ_hs8ThTfBlJG7XbCVW0u', 
       rating: 4.5, 
       reviews: 888, 
-      busAmenities: ['outlets'],
+      busAmenities: ['power', 'ac_unit', 'snacks'],
       id: 'op1',
       busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 6, aisleIndices: [3])
     ),
@@ -629,7 +720,7 @@ class _PopularOperatorsCardState extends State<PopularOperatorsCard> {
       imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDWBhFU1m7MewEyw5hdhYnpvuiHXIQB6Xf5XQtb0GfTtiHB1lRPhUXUcMWSGTpE4bPsW9_zPrnsXhBxTgGX8FX1O5ZAcW77SLQf410lfqlWCBO_nxfhGoqO0uH1eZGDAVrCZpi6x5LHjlK1BtHDOFT3ec3ltS_R6uO1SJjXgEKhDhNMtUv7y0esj65-fGkh2jgRv1LFcWS7QyD_r5MT7uY_9_pX-lCvm_66WRMoBkau4Z-re8LR0JATWSShZLlZl7xW8_Y_waqp_9jg', 
       rating: 5.0, 
       reviews: 1033, 
-      busAmenities: ['wifi', 'outlets'], id: 'op2',
+      busAmenities: ['wifi', 'power'], id: 'op2',
       busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 6, aisleIndices: [3])
     ),
     OperatorModel(
@@ -650,15 +741,15 @@ class _PopularOperatorsCardState extends State<PopularOperatorsCard> {
       itemCount: operatorCards.length,
       itemBuilder: (context, index) {
         return Padding(
-          padding: EdgeInsetsGeometry.all(16),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
           child: GestureDetector(
             onTap: () {
               setState(() {
-
+          
               });
             },
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              padding: EdgeInsets.symmetric(horizontal: 16,),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
@@ -668,12 +759,13 @@ class _PopularOperatorsCardState extends State<PopularOperatorsCard> {
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.12),
-                    blurRadius: 24,
-                    offset: const Offset(0, 8)
+                    blurRadius: 5,
+                    offset: const Offset(0, 4)
                   )
                 ]
               ),
               child: Column( //Use ListTile Widget
+                spacing: 4,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -682,7 +774,7 @@ class _PopularOperatorsCardState extends State<PopularOperatorsCard> {
                     children: [
                       Container(
                         width: 60,
-                        height: 60,
+                        height: 55,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(
@@ -728,7 +820,7 @@ class _PopularOperatorsCardState extends State<PopularOperatorsCard> {
                     ],
                   ),
                   SizedBox(height: 10),
-                  BuildBusAnemitiesChips(busAmenities: operatorCards[index].busAmenities)
+                  BuildBusAnemitieshistoryChips(busAmenities: operatorCards[index].busAmenities)
                 ],
               ),
             ),
@@ -739,13 +831,22 @@ class _PopularOperatorsCardState extends State<PopularOperatorsCard> {
   }
 }
 
-class BuildBusAnemitiesChips extends StatelessWidget {
-  const BuildBusAnemitiesChips({
+class BuildBusAnemitieshistoryChips extends StatelessWidget {
+  const BuildBusAnemitieshistoryChips({
     super.key,
     required this.busAmenities,
   });
 
   final List<String> busAmenities;
+  IconData _getAmenityIcon(String amenityText) {
+    switch(amenityText) {
+      case 'wifi': return Icons.wifi_outlined;
+      case 'power': return Icons.power_outlined;
+      case 'ac_unit': return Icons.ac_unit_outlined;
+      case 'snacks': return Icons.restaurant_menu_outlined;
+      default: return Icons.cancel_outlined;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -753,27 +854,14 @@ class BuildBusAnemitiesChips extends StatelessWidget {
       return const SizedBox.shrink();
     }
     return Wrap(
+      spacing: 8,
       alignment: WrapAlignment.start,
       children: busAmenities.map((amenity) {
-        return Padding(
-            padding: const EdgeInsetsGeometry.only(right: 12),
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 13, vertical: 5),
-              decoration: BoxDecoration(
-                color: Color(0xFFf3f4f5),
-                borderRadius: BorderRadius.circular(40)
-              ),
-              child: Text(
-                amenity,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
-                  textStyle: TextStyle(
-                    color: Color(0xFF43474f)
-                  )
-                ),
-              ),
-            ),
-          );
+        return Icon(
+          _getAmenityIcon(amenity),
+          color: Color(0xFF43474F),
+          size: 20,
+        );
       }).toList()
     );
   }
