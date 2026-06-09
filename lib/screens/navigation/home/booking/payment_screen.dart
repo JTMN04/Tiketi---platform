@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/models/passengers_model.dart';
-import 'package:tiketi_plan_book_track/screens/booking_comfirmation_screen.dart';
+import 'package:tiketi_plan_book_track/screens/navigation/home/booking/booking_comfirmation_screen.dart';
 
 class PaymentScreen extends StatefulWidget{
   final double totalSeatPrice;

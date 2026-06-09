@@ -4,12 +4,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/models/history_model.dart';
 import 'package:tiketi_plan_book_track/models/operator_model.dart';
 import 'package:tiketi_plan_book_track/models/user_model.dart';
-import 'package:tiketi_plan_book_track/screens/search_results_screen.dart';
+import 'package:tiketi_plan_book_track/screens/navigation/home/booking/search_results_screen.dart';
 import 'package:intl/intl.dart';
-import 'package:tiketi_plan_book_track/models/bus_type_model.dart';
 import 'package:tiketi_plan_book_track/services/storage_service.dart';
-import 'package:tiketi_plan_book_track/services/firestore_service.dart';
-import 'package:tiketi_plan_book_track/screens/bus_operator_screen.dart';
+import 'package:tiketi_plan_book_track/screens/navigation/home/bus_operator_screen.dart';
 
 const List<String> zambianLocations = [
   // --- Central Province ---

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/models/user_model.dart';
+import 'package:tiketi_plan_book_track/screens/navigation/profile/sub_screens/saved_operators.dart';
 
 class ProfileScreen extends StatefulWidget{
   const ProfileScreen({super.key, title});
@@ -181,7 +182,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                         child: InkWell(
                           onTap: () {
-                        
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => SavedOperatorsScreen()
+                              )
+                            );
                           },
                           child: Padding(
                             padding: EdgeInsets.symmetric(vertical: 13),

@@ -1,9 +1,15 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/models/user_model.dart';
 import 'package:tiketi_plan_book_track/models/operator_model.dart';
+
+//For the menue on th top right
+enum SampleItem {
+  itemOne,
+  itemTwo,
+  itemThree
+}
 
 class BusOperatorScreen extends StatefulWidget{
   final String operatorId;
@@ -18,14 +24,8 @@ class BusOperatorScreen extends StatefulWidget{
 }
 
 class _BusOperatorScreenState extends State<BusOperatorScreen> {
-  //To mimic data from the database
-  final _user = UserModel(
-    fullName: 'Justin Towa', 
-    uid: '', 
-    email: 'tiketiUser@gmail.com', 
-    phoneNumber: '+260 970212345',
-    profileUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM'
-  );
+
+  SampleItem? selectedItem; 
 
   IconData _getAmenityIcon(String amenityText) {
     switch(amenityText) {
@@ -72,12 +72,85 @@ class _BusOperatorScreenState extends State<BusOperatorScreen> {
             color: Color(0xFF1C3D6E),
           )
         ),
-        actions: <Widget>[
-          CircleAvatar(
-            radius: 20,
-            backgroundImage: NetworkImage(_user.profileUrl),
-          ),
-          const SizedBox(width: 16,),
+        actions: [
+          PopupMenuButton<SampleItem>(
+            initialValue: selectedItem,
+            onSelected: (SampleItem item) {
+              setState(() {
+                selectedItem = item;
+              });
+            },
+            itemBuilder: (BuildContext context) {
+              return <PopupMenuEntry<SampleItem>> [
+                PopupMenuItem<SampleItem>(
+                  value: SampleItem.itemOne,
+                  child: Row(
+                    spacing: 8,
+                    children: [
+                      Icon(
+                        Icons.save_outlined,
+                        color: Color(0xFF1C3D6E),
+                      ),
+                      Text(
+                        'Save Operator',
+                        style: GoogleFonts.plusJakartaSans(
+                          textStyle: TextStyle(
+                            color: Color(0xFF1C3D6E),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500
+                          )
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                PopupMenuItem<SampleItem>(
+                  value: SampleItem.itemTwo,
+                  child: Row(
+                    spacing: 8,
+                    children: [
+                      Icon(
+                        Icons.share_outlined,
+                        color: Color(0xFF1C3D6E),
+                      ),
+                      Text(
+                        'Share Operator',
+                        style: GoogleFonts.plusJakartaSans(
+                          textStyle: TextStyle(
+                            color: Color(0xFF1C3D6E),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500
+                          )
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                PopupMenuItem<SampleItem>(
+                  value: SampleItem.itemThree,
+                  child: Row(
+                    spacing: 8,
+                    children: [
+                      Icon(
+                        Icons.rate_review_outlined,
+                        color: Color(0xFF1C3D6E),
+                      ),
+                      Text(
+                        'Rate Operator',
+                        style: GoogleFonts.plusJakartaSans(
+                          textStyle: TextStyle(
+                            color: Color(0xFF1C3D6E),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500
+                          )
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              ];
+            },
+          )
         ],
         elevation: 0,
         backgroundColor: Colors.white,

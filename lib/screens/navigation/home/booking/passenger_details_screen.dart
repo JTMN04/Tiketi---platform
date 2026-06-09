@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:tiketi_plan_book_track/models/user_model.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:tiketi_plan_book_track/screens/payment_screen.dart';
+import 'package:tiketi_plan_book_track/screens/navigation/home/booking/payment_screen.dart';
 import 'package:tiketi_plan_book_track/models/passengers_model.dart';
 
 class PassengerDetailsScreen extends StatefulWidget {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:tiketi_plan_book_track/screens/passenger_details_screen.dart';
+import 'package:tiketi_plan_book_track/screens/navigation/home/booking/passenger_details_screen.dart';
 
 class SelectSeatsScreen extends StatefulWidget {
   final dynamic tripData;

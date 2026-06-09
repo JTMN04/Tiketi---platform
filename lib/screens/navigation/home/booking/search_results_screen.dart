@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/models/user_model.dart';
-import 'package:tiketi_plan_book_track/screens/select_seats_screen.dart';
+import 'package:tiketi_plan_book_track/screens/navigation/home/booking/select_seats_screen.dart';
 import 'package:tiketi_plan_book_track/models/bus_type_model.dart';
 
 //To support the mock up database
