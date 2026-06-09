@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/models/history_model.dart';
@@ -7,6 +8,8 @@ import 'package:tiketi_plan_book_track/screens/search_results_screen.dart';
 import 'package:intl/intl.dart';
 import 'package:tiketi_plan_book_track/models/bus_type_model.dart';
 import 'package:tiketi_plan_book_track/services/storage_service.dart';
+import 'package:tiketi_plan_book_track/services/firestore_service.dart';
+import 'package:tiketi_plan_book_track/screens/bus_operator_screen.dart';
 
 const List<String> zambianLocations = [
   // --- Central Province ---
@@ -192,10 +195,17 @@ class _HomeScreenState extends State<HomeScreen> {
     _loadInitialHistory();
   }
 
+  late Future<QuerySnapshot<Map<String, dynamic>>> popularOperators;
+
   @override
   void initState() {
     super.initState();
     _loadInitialHistory();
+    popularOperators = FirebaseFirestore.instance
+      .collection('busOperators')
+      .orderBy('reviews', descending: true)
+      .limit(3)
+      .get();
   }
 
   @override
@@ -254,7 +264,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   )
                 )
               ),
-              SizedBox(height: 16,),
+              const SizedBox(height: 16,),
               SearchCard(
                 fromController: _fromController, 
                 toController: _toController, 
@@ -262,7 +272,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 saveSearch: _saveSearch,
               ),
               if(historyChips.isNotEmpty) ...[ 
-                SizedBox(height: 24,),
+                const SizedBox(height: 24,),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
@@ -276,7 +286,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     )
                   ),
                 ), 
-                SizedBox(height: 16,),
+                const SizedBox(height: 16,),
                 SizedBox(
                   height: 45,
                   child: RecentSearchesHistoryChips(
@@ -286,7 +296,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),//Will depend on wheather there is recent searches or not
                 ),
               ],
-              SizedBox(height: 24,),
+              const SizedBox(height: 24,),
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
@@ -302,7 +312,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               SizedBox(
                 height: 175,
-                child: PopularOperatorsCard(),
+                child: PopularOperatorsCard(
+                  key: const PageStorageKey('popular_operators_list'),
+                  popularOperators: popularOperators
+                ),
               )             
             ],
           ),
@@ -697,136 +710,145 @@ class _RecentSearchesHistoryChipsState extends State<RecentSearchesHistoryChips>
 }
 
 class PopularOperatorsCard extends StatefulWidget {
-  const PopularOperatorsCard({super.key});
+  final Future<QuerySnapshot<Map<String, dynamic>>> popularOperators;
+  const PopularOperatorsCard({
+    super.key,
+    required this.popularOperators
+  });
 
   @override
   State<PopularOperatorsCard> createState() => _PopularOperatorsCardState();
 }
 
 class _PopularOperatorsCardState extends State<PopularOperatorsCard> {
-  //To mimic data from the database
-  final List<OperatorModel> operatorCards = [ //A list of popular operators. This will be fetched from the database based on the most searched for or booked operators.
-    OperatorModel(
-      operatorName: 'PowerTools', 
-      imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDfvKR9i4T4JlPBGxC3N8I4fbje3xJeqp9cH9MJ7YYfxBYVg1Q0sVk6o0Xt1G9OA2239V_5iIGy8NzSdw07drYseucnY78TxPERuJNbgQRWPHDbFPEKKWKjBWxhsqQeUl3RT2OkivU5MZjlHSJ7-DrPx9H_2ronAPXKh9citXZLXpqmA_KRGx1OrIkkgUkNcWjhzqIvx6vhTnIrX3a96rjrzhx8BeDn5FPOACQd3bXy_PwbV_-Nx91d0hlQ_hs8ThTfBlJG7XbCVW0u', 
-      rating: 4.5, 
-      reviews: 888, 
-      busAmenities: ['power', 'ac_unit', 'snacks'],
-      id: 'op1',
-      busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 6, aisleIndices: [3])
-    ),
-    OperatorModel(
-      operatorName: 'UBZ', 
-      imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDWBhFU1m7MewEyw5hdhYnpvuiHXIQB6Xf5XQtb0GfTtiHB1lRPhUXUcMWSGTpE4bPsW9_zPrnsXhBxTgGX8FX1O5ZAcW77SLQf410lfqlWCBO_nxfhGoqO0uH1eZGDAVrCZpi6x5LHjlK1BtHDOFT3ec3ltS_R6uO1SJjXgEKhDhNMtUv7y0esj65-fGkh2jgRv1LFcWS7QyD_r5MT7uY_9_pX-lCvm_66WRMoBkau4Z-re8LR0JATWSShZLlZl7xW8_Y_waqp_9jg', 
-      rating: 5.0, 
-      reviews: 1033, 
-      busAmenities: ['wifi', 'power'], id: 'op2',
-      busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 6, aisleIndices: [3])
-    ),
-    OperatorModel(
-      operatorName: 'Likili', 
-      imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDpVVywdhExX5DYOGZNQx54VamD_kp04KeDAUYi20FOTHiMjPCqnIUYd936n-w2yCbhukIvM26kgvqh_VwJMgI2TgLnk_d9_OdFc2YsR6FMua7eLMESZlAmtsT20YCKLr4IcBWSYgV9226zNoyEA3IdGVV1GWCY6prLTZ--FByF70R2tLEN4Svwc61gmM1OLcIX56ZxqRyaNYwXlwi_zQD_vHmTNTDVkc8JAdKSnoITRpTCVsPObsDCJ82PaFBaVmp2oVLTkD-itJJn', 
-      rating: 3.5, 
-      reviews: 1033, 
-      busAmenities: [], 
-      id: 'op3',
-      busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 6, aisleIndices: [3])
-    ),
-  ];
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      scrollDirection: Axis.horizontal,
-      itemCount: operatorCards.length,
-      itemBuilder: (context, index) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-          child: GestureDetector(
-            onTap: () {
-              setState(() {
-          
-              });
-            },
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 16,),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: BoxBorder.all(
-                  color: Color(0xFFE9ECEF)
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.12),
-                    blurRadius: 5,
-                    offset: const Offset(0, 4)
-                  )
-                ]
-              ),
-              child: Column( //Use ListTile Widget
-                spacing: 4,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
+    return FutureBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      future: widget.popularOperators,
+      builder: (context, snapshot) {
+        if(snapshot.connectionState == ConnectionState.waiting) {
+          return Center(
+            child: CircularProgressIndicator(),
+          );
+        }
+        if(!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return SizedBox.shrink();
+        }
+
+        final popularOperators = snapshot.data!.docs.map((operatorJson) {
+          return OperatorModel.fromJson(operatorJson);
+        }).toList();
+
+        return ListView.builder(
+          scrollDirection: Axis.horizontal,
+          itemCount: popularOperators.length,
+          itemBuilder: (context, index) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+              child: GestureDetector(
+                onTap: () {
+                  print(popularOperators[index].id);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => BusOperatorScreen(operatorId: popularOperators[index].id),
+                    )
+                  );
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 16,),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: BoxBorder.all(
+                      color: Color(0xFFE9ECEF)
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.12),
+                        blurRadius: 5,
+                        offset: const Offset(0, 4)
+                      )
+                    ]
+                  ),
+                  child: Column( //Use ListTile Widget
+                    spacing: 4,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Container(
-                        width: 60,
-                        height: 55,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: Color(0xFFCBD5E1)
-                          )
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
-                          child: Image.network(
-                            operatorCards[index].imgUrl,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 16),
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Text(
-                            operatorCards[index].operatorName,
-                            style: GoogleFonts.plusJakartaSans(),
+                          Container(
+                            width: 60,
+                            height: 55,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color: Color(0xFFCBD5E1)
+                              )
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(6),
+                              child: Image.network(
+                                popularOperators[index].imgUrl,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
                           ),
-                          Row(
+                          SizedBox(width: 16),
+                          Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 4,
                             children: [
-                              Icon(
-                                Icons.star,
-                                color: Colors.amberAccent,
-                              ),
                               Text(
-                                '${operatorCards[index].rating}',
-                                style: GoogleFonts.plusJakartaSans(),
+                                popularOperators[index].operatorName,
+                                style: GoogleFonts.plusJakartaSans(
+                                  textStyle: TextStyle(
+                                    color: Color(0xFF2D2974),
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold 
+                                  )
+                                ),
                               ),
-                              SizedBox(width: 8),
-                              Text(
-                                '(${operatorCards[index].reviews} reviews)',
-                                style: GoogleFonts.plusJakartaSans(),
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.star,
+                                    color: Colors.amberAccent,
+                                  ),
+                                  Text(
+                                    '${popularOperators[index].rating}',
+                                    style: GoogleFonts.plusJakartaSans(),
+                                  ),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    '(${popularOperators[index].reviews} reviews)',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      textStyle: TextStyle(
+                                        color: Color(0xFF1C3D6E).withValues(alpha: 0.7),
+                                        fontWeight: FontWeight.w400,
+                                      )
+                                    ),
+                                  )
+                                ],
                               )
                             ],
                           )
                         ],
-                      )
+                      ),
+                      SizedBox(height: 10),
+                      BuildBusAnemitieshistoryChips(busAmenities: popularOperators[index].busAmenities)
                     ],
                   ),
-                  SizedBox(height: 10),
-                  BuildBusAnemitieshistoryChips(busAmenities: operatorCards[index].busAmenities)
-                ],
+                ),
               ),
-            ),
-          ),
+            );
+          },
         );
-      },
+      }
     );
   }
 }

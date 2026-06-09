@@ -28,6 +28,10 @@ class TripDetailsModel extends OperatorModel{
     required super.imgUrl,
     required super.busAmenities,
     required super.busLayout,
+    required super.bio,
+    required super.phoneNumber,
+    super.email,
+    super.website,
     super.rating,
     super.reviews,
   });

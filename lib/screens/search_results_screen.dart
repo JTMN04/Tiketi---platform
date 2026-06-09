@@ -38,6 +38,10 @@ import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
       tripPrice: 320.00,
       route: 'Lusaka to Kitwe via T2 & T3',
       busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 5, aisleIndices: [2]),
+      bio: 'The pulse of the Copperbelt. PowerTools provides high-frequency, dependable departures connecting Kitwe, Ndola, Lusaka, and Solwezi.',
+      phoneNumber: '+260 966 445566',
+      email: 'info@powertools.zm',
+      website: null,
     ),
 
     // 2. Euro Africa Bus Services (Luxury 2x2 Layout)
@@ -55,7 +59,11 @@ import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
       availibleSeats: 3,
       tripPrice: 550.00,
       route: 'Copperbelt to Southern Province Express',
-      busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 5, aisleIndices: [2])
+      busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 5, aisleIndices: [2]),
+      bio: 'The historic and revitalized national pride of Zambian public transport, connecting major provincial capitals with reliable schedules.',
+      phoneNumber: '+260 211 223344',
+      email: 'info@ubz.co.zm',
+      website: 'https://ubz.co.zm',
     ),
 
     // 3. Mazhandu Family Bus (Spacious 2x3 Layout)
@@ -74,6 +82,10 @@ import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
       tripPrice: 380.00,
       route: 'Great East Road Transit',
       busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 5, aisleIndices: [2]),
+      bio: 'A household name in Zambian transit, renowned for safe, daily passenger liner services along the southern route from Lusaka to Livingstone.',
+      phoneNumber: '+260 977 770011',
+      email: 'bookings@mazhandu.com',
+      website: null,
     ),
 
     // 4. Shalom Bus Services (Standard 3x2 Layout)
@@ -92,6 +104,10 @@ import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
       tripPrice: 300.00,
       route: 'Lusaka to Copperbelt Midday Transit',
       busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 5, aisleIndices: [2]),
+      bio: 'Safe and comfortable transit options specializing in routes heading West toward Mongu and South toward the tourist capital, Livingstone.',
+      phoneNumber: '+260 955 889900',
+      email: 'contact@shalombus.zm',
+      website: null,
     ),
 
     // 5. Likili Bus Transport (High Capacity 3x2 Layout)
@@ -110,6 +126,10 @@ import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
       tripPrice: 420.00,
       route: 'Luapula Province Highway Express',
       busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 5, aisleIndices: [2]),
+      bio: 'A vital passenger transport link servicing Northern routes out of the Copperbelt and Lusaka with direct connections to Nakonde and Mansa.',
+      phoneNumber: '+260 977 454545',
+      email: null,
+      website: null,
     ),
 
     // 6. Wada Chovu Transport (Standard 2x3 Layout)
@@ -119,7 +139,7 @@ import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
       imgUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDfvKR9i4T4JlPBGxC3N8I4fbje3xJeqp9cH9MJ7YYfxBYVg1Q0sVk6o0Xt1G9OA2239V_5iIGy8NzSdw07drYseucnY78TxPERuJNbgQRWPHDbFPEKKWKjBWxhsqQeUl3RT2OkivU5MZjlHSJ7-DrPx9H_2ronAPXKh9citXZLXpqmA_KRGx1OrIkkgUkNcWjhzqIvx6vhTnIrX3a96rjrzhx8BeDn5FPOACQd3bXy_PwbV_-Nx91d0hlQ_hs8ThTfBlJG7XbCVW0u',
       busAmenities: _getRandomAmenities(),
       tripStartTime: '06:00 AM',
-      tripOrigin: 'Solwezi',
+      tripOrigin: 'Solwezi', //will be a result depending on the search from the user
       tripDestination: 'Lusaka',
       tripDuration: '9h 15m',
       tripStops: 'Ndola',
@@ -128,6 +148,10 @@ import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
       tripPrice: 400.00,
       route: 'North-Western Province to Lusaka Trunk Route',
       busLayout: BusLayout(busName: 'Scania', totalSeats: 65, rows: 13, columns: 5, aisleIndices: [2]),
+      bio: 'Premium intercity and cross-border transport operator specializing in long-distance luxury travel connecting the Copperbelt to South Africa.',
+      phoneNumber: '+260 212 225566',
+      email: 'support@juldanmotors.zm',
+      website: 'https://www.juldanmotors.zm',
     ),
 
   ];
@@ -311,10 +335,17 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                 return GestureDetector(
                   onTap: () {
                     tripData.dateOfTravel = widget.dateOfTravel; // to set the date of the trip as part of the trip data
+                    print(tripData.tripOrigin);
+                    print(tripData.tripDestination);
                     Navigator.push(
                       context, 
                       MaterialPageRoute(
-                        builder: (context) => SelectSeatsScreen(tripData: tripData, numberOfPassengers: _numberOfPassengers)));
+                        builder: (context) => SelectSeatsScreen(
+                          tripData: tripData, 
+                          numberOfPassengers: _numberOfPassengers
+                        )
+                      )
+                    );
                   },
                   child: Container(
                     margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
