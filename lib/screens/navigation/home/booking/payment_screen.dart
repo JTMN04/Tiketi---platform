@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/models/passengers_model.dart';
 import 'package:tiketi_plan_book_track/screens/navigation/home/booking/booking_comfirmation_screen.dart';
 
-class PaymentScreen extends StatefulWidget{
+class PaymentScreen extends StatefulWidget {
   final double totalSeatPrice;
   final dynamic tripData;
   final List<PassengersModel> passengerDetails;
@@ -11,7 +11,7 @@ class PaymentScreen extends StatefulWidget{
   const PaymentScreen({
     super.key,
     required this.totalSeatPrice,
-    required this.tripData, 
+    required this.tripData,
     required this.passengerDetails,
   });
 
@@ -20,11 +20,11 @@ class PaymentScreen extends StatefulWidget{
 }
 
 class _PaymentScreenState extends State<PaymentScreen> {
-
-  final double convenienceFee = 5.00; // Assuming a fixed convenience fee for demonstration
+  final double convenienceFee =
+      5.00; // Assuming a fixed convenience fee for demonstration
   dynamic bookingDetails;
   bool hasCompiledBookingDetails = false;
-  
+
   dynamic _compileBookingDetails() {
     // Compile booking details into a structured format
     bookingDetails = {
@@ -51,8 +51,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
             textStyle: TextStyle(
               color: Color(0xFF1C3D6E),
               fontSize: 24,
-              fontWeight: FontWeight.bold
-            )
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
         centerTitle: true,
@@ -61,14 +61,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
             widget.passengerDetails.clear();
             Navigator.pop(context);
           },
-          icon: Icon(
-            Icons.arrow_back,
-            color: Color(0xFF1C3D6E),
-          )
+          icon: Icon(Icons.arrow_back, color: Color(0xFF1C3D6E)),
         ),
         elevation: 0,
         backgroundColor: Colors.white,
-        scrolledUnderElevation: 0,   
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
       ),
       body: Column(
@@ -85,38 +82,38 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.12),
                     blurRadius: 8,
-                    offset: Offset(0, 4)
-                  )
-                ]
+                    offset: Offset(0, 4),
+                  ),
+                ],
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.lock_outlined,
-                    color: Color(0xFF007741)
-                  ),
-                  SizedBox(width: 4,),
+                  Icon(Icons.lock_outlined, color: Color(0xFF007741)),
+                  SizedBox(width: 4),
                   Text(
                     'Secure Payment',
                     style: GoogleFonts.plusJakartaSans(
                       textStyle: TextStyle(
                         color: Color(0xFF007741),
                         fontSize: 14,
-                        fontWeight: FontWeight.w500
-                      )
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  )
-                ]
+                  ),
+                ],
               ),
             ),
           ),
           Padding(
             padding: const EdgeInsets.all(16.0),
-            child: TripSummaryCard(widget: widget, convenienceFee: convenienceFee),
+            child: TripSummaryCard(
+              widget: widget,
+              convenienceFee: convenienceFee,
+            ),
           ),
-          SizedBox(height: 24,),
+          SizedBox(height: 24),
           Container(
             padding: EdgeInsets.symmetric(horizontal: 16),
             child: Text(
@@ -125,12 +122,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 textStyle: TextStyle(
                   color: Color(0xFF1C3D6E),
                   fontSize: 18,
-                  fontWeight: FontWeight.bold
-                )
-              )
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ),
-          SizedBox(height: 8,),
+          SizedBox(height: 8),
           Expanded(
             child: DefaultTabController(
               length: 2,
@@ -155,34 +152,38 @@ class _PaymentScreenState extends State<PaymentScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(Icons.phone_android_outlined),
-                              SizedBox(width: 4,),
-                              Text('Mobile Money')
+                              SizedBox(width: 4),
+                              Text('Mobile Money'),
                             ],
-                          )
+                          ),
                         ),
                         Tab(
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(Icons.credit_card_outlined),
-                              SizedBox(width: 4,),
-                              Text('Card Payment')
+                              SizedBox(width: 4),
+                              Text('Card Payment'),
                             ],
-                          )
+                          ),
                         ),
                       ],
-                    )
+                    ),
                   ),
                   Expanded(
                     child: TabBarView(
                       children: [
-                        Center(child: Text('Mobile Money Payment Method Coming Soon!')),
-                        Center(child: Text('Card Payment Method Coming Soon!'))
+                        Center(
+                          child: Text(
+                            'Mobile Money Payment Method Coming Soon!',
+                          ),
+                        ),
+                        Center(child: Text('Card Payment Method Coming Soon!')),
                       ],
                     ),
-                  )
+                  ),
                 ],
-              )
+              ),
             ),
           ),
           Container(
@@ -195,27 +196,31 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.12),
                   blurRadius: 16,
-                  offset: Offset(0, 8)
-                )
-              ]
+                  offset: Offset(0, 8),
+                ),
+              ],
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 FilledButton(
                   onPressed: () {
-                    if(!hasCompiledBookingDetails) {
+                    if (!hasCompiledBookingDetails) {
                       bookingDetails = _compileBookingDetails();
-                      print(bookingDetails); // For demonstration, printing the compiled booking details
-                      hasCompiledBookingDetails = true; // Ensure details are compiled only once
+                      print(
+                        bookingDetails,
+                      ); // For demonstration, printing the compiled booking details
+                      hasCompiledBookingDetails =
+                          true; // Ensure details are compiled only once
                     }
                     Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (context) => BookingComfirmation(
-                          bookingDetails: bookingDetails, // Pass the compiled booking details to the confirmation screen
-                        )
-                      )
+                          bookingDetails:
+                              bookingDetails, // Pass the compiled booking details to the confirmation screen
+                        ),
+                      ),
                     );
                   },
                   style: FilledButton.styleFrom(
@@ -223,23 +228,23 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     backgroundColor: Color(0xFF2D2974),
                     foregroundColor: Color(0xFFE7E8E9),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)
-                    )
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
                   child: Text(
                     'Pay K${(widget.totalSeatPrice + convenienceFee).toStringAsFixed(2)}',
                     style: GoogleFonts.plusJakartaSans(
                       textStyle: TextStyle(
-                        color:  Colors.white,
+                        color: Colors.white,
                         fontSize: 14,
-                        fontWeight: FontWeight.w600
-                      )
-                    )
-                  )
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
-          )
+          ),
         ],
       ),
     );
@@ -267,9 +272,9 @@ class TripSummaryCard extends StatelessWidget {
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.12),
             blurRadius: 4,
-            offset: Offset(0, 4)
-          )
-        ]
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -280,11 +285,11 @@ class TripSummaryCard extends StatelessWidget {
               textStyle: TextStyle(
                 color: Color(0xFF1C3D6E),
                 fontSize: 18,
-                fontWeight: FontWeight.bold
-              )
-            )
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
-          SizedBox(height: 8,),
+          SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -297,24 +302,21 @@ class TripSummaryCard extends StatelessWidget {
                       textStyle: TextStyle(
                         color: Color(0xFF1C3D6E),
                         fontSize: 16,
-                        fontWeight: FontWeight.w500
-                      )
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
-                  Icon(
-                    Icons.arrow_forward,
-                    color: Color(0xFF747780),
-                  ),
+                  Icon(Icons.arrow_forward, color: Color(0xFF747780)),
                   Text(
                     '${widget.tripData.tripDestination}',
                     style: GoogleFonts.plusJakartaSans(
                       textStyle: TextStyle(
                         color: Color(0xFF1C3D6E),
                         fontSize: 16,
-                        fontWeight: FontWeight.w500
-                      )
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  )
+                  ),
                 ],
               ),
               Text(
@@ -323,13 +325,13 @@ class TripSummaryCard extends StatelessWidget {
                   textStyle: TextStyle(
                     color: Color(0xFF1C3D6E),
                     fontSize: 16,
-                    fontWeight: FontWeight.w500
-                  )
-                )
-              )
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
             ],
           ),
-          SizedBox(height: 8,),
+          SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
@@ -339,8 +341,8 @@ class TripSummaryCard extends StatelessWidget {
                   textStyle: TextStyle(
                     color: Color(0xFF1C3D6E),
                     fontSize: 14,
-                    fontWeight: FontWeight.w500
-                  )
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
               Spacer(),
@@ -351,31 +353,32 @@ class TripSummaryCard extends StatelessWidget {
                       textStyle: TextStyle(
                         color: Color(0xFF1C3D6E),
                         fontSize: 14,
-                        fontWeight: FontWeight.w500 
-                      )
-                    ), 
-                    children: [
-                      const TextSpan(
-                        text: 'Seat(s): ',
+                        fontWeight: FontWeight.w500,
                       ),
+                    ),
+                    children: [
+                      const TextSpan(text: 'Seat(s): '),
                       ...widget.passengerDetails.asMap().entries.map((entry) {
                         int index = entry.key;
                         PassengersModel passengers = entry.value;
-                        bool isLast = index == widget.passengerDetails.length - 1;
-                
+                        bool isLast =
+                            index == widget.passengerDetails.length - 1;
+
                         return TextSpan(
-                          text: !isLast? '${passengers.seatNumber}, ':'${passengers.seatNumber}',
+                          text: !isLast
+                              ? '${passengers.seatNumber}, '
+                              : '${passengers.seatNumber}',
                         );
-                      })
-                    ]
+                      }),
+                    ],
                   ),
                 ),
-              )
+              ),
             ],
           ),
-          SizedBox(height: 8,),
-          Divider(color: Color(0xFFC5C4D1),),
-          SizedBox(height: 8,),
+          SizedBox(height: 8),
+          Divider(color: Color(0xFFC5C4D1)),
+          SizedBox(height: 8),
           Row(
             children: [
               Text(
@@ -384,9 +387,9 @@ class TripSummaryCard extends StatelessWidget {
                   textStyle: TextStyle(
                     color: Color(0xFF1C3D6E),
                     fontSize: 16,
-                    fontWeight: FontWeight.w500
-                  )
-                )
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ),
               Spacer(),
               Text(
@@ -395,10 +398,10 @@ class TripSummaryCard extends StatelessWidget {
                   textStyle: TextStyle(
                     color: Color(0xFF1C3D6E),
                     fontSize: 16,
-                    fontWeight: FontWeight.w500
-                  )
-                )
-              )
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
             ],
           ),
           Row(
@@ -409,9 +412,9 @@ class TripSummaryCard extends StatelessWidget {
                   textStyle: TextStyle(
                     color: Color(0xFF1C3D6E),
                     fontSize: 16,
-                    fontWeight: FontWeight.w500
-                  )
-                )
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ),
               Spacer(),
               Text(
@@ -420,15 +423,15 @@ class TripSummaryCard extends StatelessWidget {
                   textStyle: TextStyle(
                     color: Color(0xFF1C3D6E),
                     fontSize: 16,
-                    fontWeight: FontWeight.w500
-                  )
-                )
-              )
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
             ],
           ),
-          SizedBox(height: 8,),
-          Divider(color: Color(0xFFC5C4D1),),
-          SizedBox(height: 8,), 
+          SizedBox(height: 8),
+          Divider(color: Color(0xFFC5C4D1)),
+          SizedBox(height: 8),
           Row(
             children: [
               Text(
@@ -437,9 +440,9 @@ class TripSummaryCard extends StatelessWidget {
                   textStyle: TextStyle(
                     color: Color(0xFF1C3D6E),
                     fontSize: 18,
-                    fontWeight: FontWeight.bold
-                  )
-                )
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
               Spacer(),
               Text(
@@ -448,12 +451,12 @@ class TripSummaryCard extends StatelessWidget {
                   textStyle: TextStyle(
                     color: Color(0xFF1C3D6E),
                     fontSize: 18,
-                    fontWeight: FontWeight.bold
-                  )
-                )
-              )
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
             ],
-           )
+          ),
         ],
       ),
     );

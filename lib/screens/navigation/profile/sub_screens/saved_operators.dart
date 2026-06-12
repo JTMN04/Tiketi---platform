@@ -12,11 +12,12 @@ class SavedOperatorsScreen extends StatefulWidget {
 class _SavedOperatorsScreenState extends State<SavedOperatorsScreen> {
   //To mimic data from the database
   final _user = UserModel(
-    fullName: 'Justin Towa', 
-    uid: '', 
-    email: 'tiketiUser@gmail.com', 
+    fullName: 'Justin Towa',
+    uid: '',
+    email: 'tiketiUser@gmail.com',
     phoneNumber: '+260 970212345',
-    profileUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM'
+    profileUrl:
+        'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM',
   );
 
   @override
@@ -30,8 +31,8 @@ class _SavedOperatorsScreenState extends State<SavedOperatorsScreen> {
             textStyle: TextStyle(
               color: Color(0xFF1C3D6E),
               fontSize: 24,
-              fontWeight: FontWeight.bold
-            )
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
         centerTitle: true,
@@ -39,21 +40,18 @@ class _SavedOperatorsScreenState extends State<SavedOperatorsScreen> {
           onPressed: () {
             Navigator.pop(context);
           },
-          icon: Icon(
-            Icons.arrow_back,
-            color: Color(0xFF1C3D6E),
-          )
+          icon: Icon(Icons.arrow_back, color: Color(0xFF1C3D6E)),
         ),
         actions: <Widget>[
           CircleAvatar(
             radius: 20,
             backgroundImage: NetworkImage(_user.profileUrl),
           ),
-          const SizedBox(width: 16,),
+          const SizedBox(width: 16),
         ],
         elevation: 0,
         backgroundColor: Colors.white,
-        scrolledUnderElevation: 0,   
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
       ),
       body: Padding(
@@ -63,18 +61,13 @@ class _SavedOperatorsScreenState extends State<SavedOperatorsScreen> {
             Text(
               'Your favourite travel partners for a seamless travel experience.',
               style: GoogleFonts.plusJakartaSans(
-                textStyle: TextStyle(
-                  color: Color(0xFF1C3D6E),
-                  fontSize: 16,
-                )
+                textStyle: TextStyle(color: Color(0xFF1C3D6E), fontSize: 16),
               ),
             ),
-            const SizedBox(height: 20,),
-
+            const SizedBox(height: 20),
           ],
         ),
       ),
     );
   }
 }
-

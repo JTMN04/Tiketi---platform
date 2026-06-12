@@ -1,9 +1,11 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/models/user_model.dart';
 import 'package:tiketi_plan_book_track/screens/navigation/profile/sub_screens/saved_operators.dart';
+import 'package:tiketi_plan_book_track/services/authentication_service.dart';
 
-class ProfileScreen extends StatefulWidget{
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, title});
 
   @override
@@ -13,12 +15,14 @@ class ProfileScreen extends StatefulWidget{
 class _ProfileScreenState extends State<ProfileScreen> {
   //To mimic data from the database
   final _user = UserModel(
-    fullName: 'Justin Towa', 
-    uid: '', 
-    email: 'tiketiUser@gmail.com', 
+    fullName: 'Justin Towa',
+    uid: '',
+    email: 'tiketiUser@gmail.com',
     phoneNumber: '+260 970212345',
-    profileUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM');
-  
+    profileUrl:
+        'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM',
+  );
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -30,25 +34,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
             textStyle: TextStyle(
               color: Color(0xFF1C3D6E),
               fontSize: 24,
-              fontWeight: FontWeight.bold
-            )
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
         centerTitle: true,
-        leading: Icon(
-          Icons.menu_outlined,
-          color: Color(0xFF1C3D6E),
-        ),
+        leading: Icon(Icons.menu_outlined, color: Color(0xFF1C3D6E)),
         actions: <Widget>[
-          Icon(
-            Icons.settings_outlined,
-            color: Color(0xFF1C3D6E),
-          ),
-          const SizedBox(width: 16,)
+          Icon(Icons.settings_outlined, color: Color(0xFF1C3D6E)),
+          const SizedBox(width: 16),
         ],
         backgroundColor: Colors.white,
         elevation: 0,
-        scrolledUnderElevation: 0,    
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
       ),
       body: SingleChildScrollView(
@@ -72,9 +70,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           BoxShadow(
                             color: Colors.black.withValues(alpha: 0.1),
                             blurRadius: 24,
-                            offset: const Offset(0, 3)
-                          )
-                        ]
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
                       ),
                       child: CircleAvatar(
                         radius: 50,
@@ -97,47 +95,43 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           color: Color(0xFF1C3D6E),
                         ),
                       ),
-                    )
+                    ),
                   ],
                 ),
-                SizedBox(height: 10,),
+                SizedBox(height: 10),
                 Text(
                   _user.fullName,
                   style: GoogleFonts.plusJakartaSans(
                     textStyle: TextStyle(
                       color: Color(0xFF191c1d),
                       fontSize: 22,
-                      fontWeight: FontWeight.bold
-                    )
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
-                SizedBox(height: 5,),
+                SizedBox(height: 5),
                 Text(
                   _user.email,
                   style: GoogleFonts.plusJakartaSans(
                     textStyle: TextStyle(
                       color: Color(0xFF191c1d),
-                      fontSize: 14
-                    )
+                      fontSize: 14,
+                    ),
                   ),
                 ),
-                SizedBox(height: 24,),
+                SizedBox(height: 24),
                 Container(
                   padding: EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.all(
-                      Radius.circular(12)
-                    )
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
                   ),
                   child: Column(
                     children: [
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                         child: InkWell(
-                          onTap: () {
-                        
-                          },
+                          onTap: () {},
                           child: Padding(
                             padding: EdgeInsets.symmetric(vertical: 13),
                             child: Row(
@@ -154,20 +148,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     color: Color(0xFF191c1d),
                                   ),
                                 ),
-                                SizedBox(width: 20,),
+                                SizedBox(width: 20),
                                 Text(
                                   'My Bookings',
                                   style: GoogleFonts.plusJakartaSans(
                                     textStyle: TextStyle(
                                       color: Color(0xFF191c1d),
                                       fontSize: 16,
-                                      fontWeight: FontWeight.w500
-                                    )
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
                                 ),
-                                Expanded(
-                                  child: SizedBox(),
-                                ),
+                                Expanded(child: SizedBox()),
                                 Icon(
                                   Icons.chevron_right,
                                   color: Color(0xFF191c1d),
@@ -177,7 +169,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                         ),
                       ),
-                      Divider(height: 1,),
+                      Divider(height: 1),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                         child: InkWell(
@@ -185,8 +177,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => SavedOperatorsScreen()
-                              )
+                                builder: (context) => SavedOperatorsScreen(),
+                              ),
                             );
                           },
                           child: Padding(
@@ -205,20 +197,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     color: Color(0xFF191c1d),
                                   ),
                                 ),
-                                SizedBox(width: 20,),
+                                SizedBox(width: 20),
                                 Text(
                                   'Saved Operators',
                                   style: GoogleFonts.plusJakartaSans(
                                     textStyle: TextStyle(
                                       color: Color(0xFF191c1d),
                                       fontSize: 16,
-                                      fontWeight: FontWeight.w500
-                                    )
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
                                 ),
-                                Expanded(
-                                  child: SizedBox(),
-                                ),
+                                Expanded(child: SizedBox()),
                                 Icon(
                                   Icons.chevron_right,
                                   color: Color(0xFF191c1d),
@@ -228,13 +218,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                         ),
                       ),
-                      Divider(height: 1,),
+                      Divider(height: 1),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                         child: InkWell(
-                          onTap: () {
-                        
-                          },
+                          onTap: () {},
                           child: Padding(
                             padding: EdgeInsets.symmetric(vertical: 13),
                             child: Row(
@@ -251,20 +239,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     color: Color(0xFF191c1d),
                                   ),
                                 ),
-                                SizedBox(width: 20,),
+                                SizedBox(width: 20),
                                 Text(
                                   'Payment Methods',
                                   style: GoogleFonts.plusJakartaSans(
                                     textStyle: TextStyle(
                                       color: Color(0xFF191c1d),
                                       fontSize: 16,
-                                      fontWeight: FontWeight.w500
-                                    )
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
                                 ),
-                                Expanded(
-                                  child: SizedBox(),
-                                ),
+                                Expanded(child: SizedBox()),
                                 Icon(
                                   Icons.chevron_right,
                                   color: Color(0xFF191c1d),
@@ -277,25 +263,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ],
                   ),
                 ),
-                SizedBox(height: 22,),
+                SizedBox(height: 22),
 
                 //Second Option block
                 Container(
                   padding: EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.all(
-                      Radius.circular(12)
-                    )
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
                   ),
                   child: Column(
                     children: [
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                         child: InkWell(
-                          onTap: () {
-                        
-                          },
+                          onTap: () {},
                           child: Padding(
                             padding: EdgeInsets.symmetric(vertical: 13),
                             child: Row(
@@ -312,20 +294,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     color: Color(0xFF191c1d),
                                   ),
                                 ),
-                                SizedBox(width: 20,),
+                                SizedBox(width: 20),
                                 Text(
                                   'Help & Support',
                                   style: GoogleFonts.plusJakartaSans(
                                     textStyle: TextStyle(
                                       color: Color(0xFF191c1d),
                                       fontSize: 16,
-                                      fontWeight: FontWeight.w500
-                                    )
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
                                 ),
-                                Expanded(
-                                  child: SizedBox(),
-                                ),
+                                Expanded(child: SizedBox()),
                                 Icon(
                                   Icons.chevron_right,
                                   color: Color(0xFF191c1d),
@@ -334,14 +314,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                           ),
                         ),
-                      ),                    
-                      Divider(height: 1,),
+                      ),
+                      Divider(height: 1),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                         child: InkWell(
-                          onTap: () {
-                        
-                          },
+                          onTap: () {},
                           child: Padding(
                             padding: EdgeInsets.symmetric(vertical: 13),
                             child: Row(
@@ -358,20 +336,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     color: Color(0xFF191c1d),
                                   ),
                                 ),
-                                SizedBox(width: 20,),
+                                SizedBox(width: 20),
                                 Text(
                                   'Terms',
                                   style: GoogleFonts.plusJakartaSans(
                                     textStyle: TextStyle(
                                       color: Color(0xFF191c1d),
                                       fontSize: 16,
-                                      fontWeight: FontWeight.w500
-                                    )
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
                                 ),
-                                Expanded(
-                                  child: SizedBox(),
-                                ),
+                                Expanded(child: SizedBox()),
                                 Icon(
                                   Icons.chevron_right,
                                   color: Color(0xFF191c1d),
@@ -385,15 +361,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
 
-                SizedBox(height: 22,),
+                SizedBox(height: 22),
                 //Logout block
                 Container(
                   padding: EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.all(
-                      Radius.circular(12)
-                    )
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
                   ),
                   child: Column(
                     children: [
@@ -401,7 +375,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
                         child: InkWell(
                           onTap: () {
-                        
+                            setState(() {
+                              try {
+                                AuthenticationService.signout();
+                              } on FirebaseException catch (e) {
+                                String message = 'An error occured';
+                                if (e.code == 'network-request-failed') {
+                                  message = 'No user found for that email.';
+                                } else if (e.code == 'internal-error') {
+                                  message =
+                                      'Wrong password provided for that user.';
+                                }
+                                if (mounted) {
+                                  SnackBar(content: Text(message));
+                                }
+                              } catch (e) {
+                                if (mounted) {
+                                  SnackBar(
+                                    content: Text(
+                                      'Failed to sign out, please try again',
+                                    ),
+                                  );
+                                }
+                              }
+                            });
                           },
                           child: Padding(
                             padding: EdgeInsets.symmetric(vertical: 13),
@@ -419,15 +416,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     color: Color(0xFFBC0101),
                                   ),
                                 ),
-                                SizedBox(width: 20,),
+                                SizedBox(width: 20),
                                 Text(
                                   'Logout',
                                   style: GoogleFonts.plusJakartaSans(
                                     textStyle: TextStyle(
                                       color: Color(0xFFBC0101),
                                       fontSize: 16,
-                                      fontWeight: FontWeight.w500
-                                    )
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -437,7 +434,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ],
                   ),
-                )
+                ),
               ],
             ),
           ),

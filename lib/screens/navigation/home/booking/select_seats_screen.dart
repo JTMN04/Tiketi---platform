@@ -6,23 +6,26 @@ class SelectSeatsScreen extends StatefulWidget {
   final dynamic tripData;
   final int numberOfPassengers;
 
-  const SelectSeatsScreen({super.key, required this.tripData, required this.numberOfPassengers});
-  
+  const SelectSeatsScreen({
+    super.key,
+    required this.tripData,
+    required this.numberOfPassengers,
+  });
+
   @override
   State<SelectSeatsScreen> createState() => _SelectSeatsScreenState();
 }
 
 class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
-  
   late final bus = widget.tripData.busLayout;
   late final int totalGridCells = (bus.rows * bus.columns).toInt();
   //Mockup data from the database
   final List<int> _selectedSeats = [];
-  final List<int> _alreadyBookedSeats =[3, 4, 12, 18, 19, 25];
+  final List<int> _alreadyBookedSeats = [3, 4, 12, 18, 19, 25];
   int _seatCount = 0;
   late int theNumberOfPassangers;
 
-  @override 
+  @override
   void initState() {
     super.initState();
 
@@ -41,8 +44,8 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
             textStyle: TextStyle(
               color: Color(0xFF1C3D6E),
               fontSize: 24,
-              fontWeight: FontWeight.bold
-            )
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
         centerTitle: true,
@@ -50,10 +53,7 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
           onPressed: () {
             Navigator.pop(context);
           },
-          icon: Icon(
-            Icons.arrow_back,
-            color: Color(0xFF1C3D6E),
-          )
+          icon: Icon(Icons.arrow_back, color: Color(0xFF1C3D6E)),
         ),
         actions: <Widget>[
           TextButton(
@@ -70,16 +70,16 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
                 textStyle: TextStyle(
                   color: Color(0xFF1C3D6E),
                   fontSize: 16,
-                  fontWeight: FontWeight.w500
-                )
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-            )
+            ),
           ),
-          const SizedBox(width: 16,),
+          const SizedBox(width: 16),
         ],
         elevation: 0,
         backgroundColor: Colors.white,
-        scrolledUnderElevation: 0,   
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
       ),
       body: Column(
@@ -96,15 +96,13 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: Color(0xFFCBD5E1)
-                ),
+                border: Border.all(color: Color(0xFFCBD5E1)),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.12),
                     blurRadius: 24,
-                    offset: Offset(0, 8)
-                  )
+                    offset: Offset(0, 8),
+                  ),
                 ],
               ),
               child: Column(
@@ -117,119 +115,143 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
                         height: 42,
                         decoration: BoxDecoration(
                           color: Color(0xFFE7E8E9),
-                          borderRadius: BorderRadius.circular(24)
+                          borderRadius: BorderRadius.circular(24),
                         ),
                         child: Icon(
                           Icons.directions_car_outlined,
-                            color: Color(0xFF6B7280),
-                          ),
+                          color: Color(0xFF6B7280),
                         ),
+                      ),
                       Text(
                         'Front',
                         style: GoogleFonts.plusJakartaSans(
                           textStyle: TextStyle(
                             color: Color(0xFF6B7280),
-                            fontSize: 13
-                          )
+                            fontSize: 13,
+                          ),
                         ),
-                      )
-                    ],  
+                      ),
+                    ],
                   ),
-                  SizedBox(height: 16,),
-                  Divider(height: 1,),
-                  SizedBox(height: 32,),
+                  SizedBox(height: 16),
+                  Divider(height: 1),
+                  SizedBox(height: 32),
                   Expanded(
                     child: GridView.builder(
                       shrinkWrap: true,
                       physics: const ScrollPhysics(),
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: bus.columns,
-                          crossAxisSpacing: 1,
-                          mainAxisSpacing: 10,
-                          childAspectRatio: 1
-                        ),
-                        itemCount: totalGridCells,
-                        itemBuilder: (context, index) {
-                          final int columns = bus.columns.toInt();
-                          final int currentRow = index ~/ columns;
-                          final int currentColumn = index % columns;
-                          final aisleIndices = bus.aisleIndices.cast<int>();
-                          // AISLE CHECK: If current column matches walking aisle layout parameters, render blank space
-                          if (aisleIndices.contains(currentColumn)) {
-                                return const SizedBox.shrink(); // Empty space representing the bus aisle corridor
-                          }
-                          // Calculate actual physical chair identifier integer sequence numbering
-                          final int seatNumber =
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: bus.columns,
+                        crossAxisSpacing: 1,
+                        mainAxisSpacing: 10,
+                        childAspectRatio: 1,
+                      ),
+                      itemCount: totalGridCells,
+                      itemBuilder: (context, index) {
+                        final int columns = bus.columns.toInt();
+                        final int currentRow = index ~/ columns;
+                        final int currentColumn = index % columns;
+                        final aisleIndices = bus.aisleIndices.cast<int>();
+                        // AISLE CHECK: If current column matches walking aisle layout parameters, render blank space
+                        if (aisleIndices.contains(currentColumn)) {
+                          return const SizedBox.shrink(); // Empty space representing the bus aisle corridor
+                        }
+                        // Calculate actual physical chair identifier integer sequence numbering
+                        final int seatNumber =
                             (currentRow * (columns - aisleIndices.length) +
-                            (currentColumn -
-                                aisleIndices.where((int i) => i < currentColumn).length) +
-                            1).toInt();
-                                          // Safety break check to protect bounds against extra trailing empty cell counts
-                          if (seatNumber > bus.totalSeats) return const SizedBox.shrink();
-                      
-                          final bool isBooked = _alreadyBookedSeats.contains(seatNumber);
-                          final bool isSelected = _selectedSeats.contains(seatNumber);
-                    
-                          return GestureDetector(
-                            onTap: isBooked? null : () {
-                              setState(() {
-                                if(isSelected) {
-                                   //The order in which the seats are counted and in relation to the number of passengers, this order in which one decreases first first matters
-                                  if(_selectedSeats.length > widget.numberOfPassengers) {
-                                    theNumberOfPassangers --;
-                                  }
-                                  _seatCount --;
-                                  _selectedSeats.remove(seatNumber);
-                                } else {
-                                  //The order in which the seats are counted and in relation to the number of passengers, this order in which one increases first matters
-                                  _seatCount ++;
-                                  _selectedSeats.add(seatNumber);
-                                  if(_selectedSeats.length > widget.numberOfPassengers) {
-                                    theNumberOfPassangers ++;
-                                  }
-                                } 
-                              });
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: isBooked? const Color(0xFFE2E8F0) 
-                                          : isSelected? const Color(0xFF1C3D6E) : const Color(0xFFE7E8E9),
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: isBooked? Colors.transparent: 
-                                            isSelected? Color(0xFF1C3D6E): Color(0xFFCBD5E1),
-                                    width: 1                                
-                                  )
+                                    (currentColumn -
+                                        aisleIndices
+                                            .where((int i) => i < currentColumn)
+                                            .length) +
+                                    1)
+                                .toInt();
+                        // Safety break check to protect bounds against extra trailing empty cell counts
+                        if (seatNumber > bus.totalSeats)
+                          return const SizedBox.shrink();
+
+                        final bool isBooked = _alreadyBookedSeats.contains(
+                          seatNumber,
+                        );
+                        final bool isSelected = _selectedSeats.contains(
+                          seatNumber,
+                        );
+
+                        return GestureDetector(
+                          onTap: isBooked
+                              ? null
+                              : () {
+                                  setState(() {
+                                    if (isSelected) {
+                                      //The order in which the seats are counted and in relation to the number of passengers, this order in which one decreases first first matters
+                                      if (_selectedSeats.length >
+                                          widget.numberOfPassengers) {
+                                        theNumberOfPassangers--;
+                                      }
+                                      _seatCount--;
+                                      _selectedSeats.remove(seatNumber);
+                                    } else {
+                                      //The order in which the seats are counted and in relation to the number of passengers, this order in which one increases first matters
+                                      _seatCount++;
+                                      _selectedSeats.add(seatNumber);
+                                      if (_selectedSeats.length >
+                                          widget.numberOfPassengers) {
+                                        theNumberOfPassangers++;
+                                      }
+                                    }
+                                  });
+                                },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: isBooked
+                                    ? const Color(0xFFE2E8F0)
+                                    : isSelected
+                                    ? const Color(0xFF1C3D6E)
+                                    : const Color(0xFFE7E8E9),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: isBooked
+                                      ? Colors.transparent
+                                      : isSelected
+                                      ? Color(0xFF1C3D6E)
+                                      : Color(0xFFCBD5E1),
+                                  width: 1,
                                 ),
-                                child: isBooked? Icon(
-                                        Icons.close,
-                                        size: 16,
-                                        color: Colors.grey,
-                                      ) : 
-                                        Center(
-                                          child: Text(
-                                            '$seatNumber',
-                                            textAlign: TextAlign.center,
-                                            style: GoogleFonts.plusJakartaSans(
-                                              textStyle: TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.bold,
-                                                color: isSelected? Colors.white: Color(0xFF1C3D6E)
-                                              )
-                                            ),
+                              ),
+                              child: isBooked
+                                  ? Icon(
+                                      Icons.close,
+                                      size: 16,
+                                      color: Colors.grey,
+                                    )
+                                  : Center(
+                                      child: Text(
+                                        '$seatNumber',
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          textStyle: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                            color: isSelected
+                                                ? Colors.white
+                                                : Color(0xFF1C3D6E),
                                           ),
-                                        ) 
+                                        ),
+                                      ),
+                                    ),
                             ),
                           ),
                         );
                       },
                     ),
                   ),
-                  SizedBox(height: 32,),
-                  Divider(height: 1,),
-                  SizedBox(height: 16,),
+                  SizedBox(height: 32),
+                  Divider(height: 1),
+                  SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -238,8 +260,8 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
                         style: GoogleFonts.plusJakartaSans(
                           textStyle: TextStyle(
                             color: Color(0xFF6B7280),
-                            fontSize: 13
-                          )
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                       Text(
@@ -247,12 +269,12 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
                         style: GoogleFonts.plusJakartaSans(
                           textStyle: TextStyle(
                             color: Color(0xFF6B7280),
-                            fontSize: 13
-                          )
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ],
-                  )
+                  ),
                 ],
               ),
             ),
@@ -268,9 +290,9 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.12),
                   blurRadius: 16,
-                  offset: Offset(0, 8)
-                )
-              ]
+                  offset: Offset(0, 8),
+                ),
+              ],
             ),
             child: Column(
               spacing: 5,
@@ -283,19 +305,19 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
                       style: GoogleFonts.plusJakartaSans(
                         textStyle: TextStyle(
                           color: Color(0xFF6B7280),
-                          fontSize: 13
-                        )
+                          fontSize: 13,
+                        ),
                       ),
-                    ), 
+                    ),
                     Text(
                       'Total',
                       style: GoogleFonts.plusJakartaSans(
                         textStyle: TextStyle(
                           color: Color(0xFF6B7280),
-                          fontSize: 13
-                        )
+                          fontSize: 13,
+                        ),
                       ),
-                    ),    
+                    ),
                   ],
                 ),
                 Row(
@@ -303,70 +325,74 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
                   children: [
                     Flexible(
                       child: Wrap(
-                        children:_selectedSeats.asMap().entries.map((entry) {
+                        children: _selectedSeats.asMap().entries.map((entry) {
                           int index = entry.key;
-                          var selected = entry.value; 
-                          bool isLast = index == _selectedSeats.length - 1; //Check if it is the last item in the list
+                          var selected = entry.value;
+                          bool isLast =
+                              index ==
+                              _selectedSeats.length -
+                                  1; //Check if it is the last item in the list
 
                           return Text(
-                            isLast? '$selected':'$selected, ',
+                            isLast ? '$selected' : '$selected, ',
                             style: GoogleFonts.plusJakartaSans(
                               textStyle: TextStyle(
                                 color: Color(0xFF1C3D6E),
                                 fontSize: 18,
-                                fontWeight: FontWeight.bold
-                              )
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           );
-                        }).toList()
+                        }).toList(),
                       ),
                     ),
-                    SizedBox(width: 25,),
+                    SizedBox(width: 25),
                     Text(
                       'K ${widget.tripData.tripPrice * _seatCount}', //To calculate the total price
                       style: GoogleFonts.plusJakartaSans(
                         textStyle: TextStyle(
                           color: Color(0xFF1C3D6E),
                           fontSize: 18,
-                          fontWeight: FontWeight.bold
-                        )
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    )
+                    ),
                   ],
                 ),
-                SizedBox(height: 16,),
+                SizedBox(height: 16),
                 FilledButton(
-                  onPressed: (){
-                    bool notEnoughSeatesSelected = widget.numberOfPassengers > _seatCount;
+                  onPressed: () {
+                    bool notEnoughSeatesSelected =
+                        widget.numberOfPassengers > _seatCount;
 
-                    if(_selectedSeats.isEmpty) {
+                    if (_selectedSeats.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          backgroundColor: const Color(0xFFFEEBEE), 
+                          backgroundColor: const Color(0xFFFEEBEE),
                           behavior: SnackBarBehavior.floating,
                           content: Text(
                             'Please select a seat to continue.',
                             style: GoogleFonts.plusJakartaSans(
                               textStyle: TextStyle(
                                 color: Color(0xFFBC0101),
-                                fontWeight: FontWeight.w500
-                              )
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
                         ),
                       );
-                    } else if(notEnoughSeatesSelected) {
+                    } else if (notEnoughSeatesSelected) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          backgroundColor: const Color(0xFFFEEBEE), 
+                          backgroundColor: const Color(0xFFFEEBEE),
                           behavior: SnackBarBehavior.floating,
                           content: Text(
                             'You have ${widget.numberOfPassengers} passengers more than seats selected.',
                             style: GoogleFonts.plusJakartaSans(
                               textStyle: TextStyle(
                                 color: Color(0xFFBC0101),
-                                fontWeight: FontWeight.w500
-                              )
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
                         ),
@@ -376,12 +402,13 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
                         context,
                         MaterialPageRoute(
                           builder: (context) => PassengerDetailsScreen(
-                            tripData: widget.tripData, 
-                            selectedSeats: _selectedSeats, 
+                            tripData: widget.tripData,
+                            selectedSeats: _selectedSeats,
                             numberOfPassengers: theNumberOfPassangers,
-                            totalSeatPrice: widget.tripData.tripPrice * _seatCount,
-                          )
-                        )
+                            totalSeatPrice:
+                                widget.tripData.tripPrice * _seatCount,
+                          ),
+                        ),
                       );
                     }
                   },
@@ -390,33 +417,31 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
                     backgroundColor: Color(0xFF2D2974),
                     foregroundColor: Color(0xFFE7E8E9),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)
-                    )
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
                   child: Text(
                     'Comfirm Seats',
                     style: GoogleFonts.plusJakartaSans(
                       textStyle: TextStyle(
-                        color:  Colors.white,
+                        color: Colors.white,
                         fontSize: 14,
-                        fontWeight: FontWeight.w600
-                      )
-                    )
-                  )
-                )
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
               ],
-            )
-          )
+            ),
+          ),
         ],
-      )
+      ),
     );
   }
 }
 
 class AvailabilityCard extends StatelessWidget {
-  const AvailabilityCard({
-    super.key,
-  });
+  const AvailabilityCard({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -434,25 +459,23 @@ class AvailabilityCard extends StatelessWidget {
                 color: Color(0xFFE7E8E9),
                 shape: BoxShape.rectangle,
                 border: Border.all(color: Color(0xFFCBD5E1), width: 1),
-                borderRadius: BorderRadius.all(
-                  Radius.circular(4),
-                ),
+                borderRadius: BorderRadius.all(Radius.circular(4)),
               ),
             ),
-            SizedBox(width: 8,),
+            SizedBox(width: 8),
             Text(
               'Available',
               style: GoogleFonts.plusJakartaSans(
                 textStyle: TextStyle(
                   color: Color(0xFF1C3D6E),
                   fontSize: 14,
-                  fontWeight: FontWeight.bold
-                )
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
-          ]
+          ],
         ),
-        SizedBox(width: 25,),
+        SizedBox(width: 25),
         Row(
           children: [
             //Teken seats look like this
@@ -463,30 +486,24 @@ class AvailabilityCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Color(0xFFE7E8E9),
                 shape: BoxShape.rectangle,
-                borderRadius: BorderRadius.all(
-                  Radius.circular(4),
-                ),
+                borderRadius: BorderRadius.all(Radius.circular(4)),
               ),
-              child: Icon(
-                Icons.close,
-                size: 16,
-                color: Colors.grey,
-              ),
+              child: Icon(Icons.close, size: 16, color: Colors.grey),
             ),
-            SizedBox(width: 8,),
+            SizedBox(width: 8),
             Text(
               'Taken',
               style: GoogleFonts.plusJakartaSans(
                 textStyle: TextStyle(
                   color: Color(0xFF1C3D6E),
                   fontSize: 14,
-                  fontWeight: FontWeight.bold
-                )
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
-          ]
+          ],
         ),
-        SizedBox(width: 25,),
+        SizedBox(width: 25),
         //Selected seats look like this
         Row(
           children: [
@@ -496,29 +513,23 @@ class AvailabilityCard extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: Color(0xFF1C3D6E),
-                borderRadius: BorderRadius.all(
-                  Radius.circular(4),
-                ),
+                borderRadius: BorderRadius.all(Radius.circular(4)),
               ),
-              child: Icon(
-                Icons.check,
-                size: 16,
-                color: Colors.white,
-              ),
+              child: Icon(Icons.check, size: 16, color: Colors.white),
             ),
-            SizedBox(width: 8,),
+            SizedBox(width: 8),
             Text(
               'Selected',
               style: GoogleFonts.plusJakartaSans(
                 textStyle: TextStyle(
                   color: Color(0xFF1C3D6E),
                   fontSize: 14,
-                  fontWeight: FontWeight.bold
-                )
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
-          ]
-        )
+          ],
+        ),
       ],
     );
   }

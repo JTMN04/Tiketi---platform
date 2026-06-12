@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class BookingComfirmation extends StatefulWidget {
-  final dynamic bookingDetails; // This should be a model class representing the booking details
+  final dynamic
+  bookingDetails; // This should be a model class representing the booking details
 
   const BookingComfirmation({super.key, required this.bookingDetails});
 
@@ -11,7 +12,6 @@ class BookingComfirmation extends StatefulWidget {
 }
 
 class _BookingComfirmationState extends State<BookingComfirmation> {
-  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -23,8 +23,8 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
             textStyle: TextStyle(
               color: Color(0xFF1C3D6E),
               fontSize: 24,
-              fontWeight: FontWeight.bold
-            )
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
         centerTitle: true,
@@ -32,14 +32,11 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
           onPressed: () {
             Navigator.pop(context);
           },
-          icon: Icon(
-            Icons.arrow_back,
-            color: Color(0xFF1C3D6E),
-          )
+          icon: Icon(Icons.arrow_back, color: Color(0xFF1C3D6E)),
         ),
         elevation: 0,
         backgroundColor: Colors.white,
-        scrolledUnderElevation: 0,   
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
       ),
       body: Padding(
@@ -66,13 +63,9 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                       color: Color(0xFF00DC47),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      Icons.check,
-                      color: Colors.white,
-                      size: 26,
-                    ),
-                  )
-                ]
+                    child: Icon(Icons.check, color: Colors.white, size: 26),
+                  ),
+                ],
               ),
               SizedBox(height: 16),
               Text(
@@ -81,8 +74,8 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                   textStyle: TextStyle(
                     color: Color(0xFF1C3D6E),
                     fontSize: 24,
-                    fontWeight: FontWeight.bold
-                  )
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               SizedBox(height: 8),
@@ -90,10 +83,7 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                 'Your journey is secured. Have a safe and comfortable trip. You can check your booking details in the "My Bookings" section.',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.plusJakartaSans(
-                  textStyle: TextStyle(
-                    color: Color(0xFF1C3D6E),
-                    fontSize: 14,
-                  )
+                  textStyle: TextStyle(color: Color(0xFF1C3D6E), fontSize: 14),
                 ),
               ),
               SizedBox(height: 24),
@@ -108,8 +98,8 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                       color: Colors.black.withValues(alpha: 0.12),
                       blurRadius: 8,
                       offset: Offset(0, 4),
-                    )
-                  ]
+                    ),
+                  ],
                 ),
               ),
               SizedBox(height: 8),
@@ -121,22 +111,23 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                     textStyle: TextStyle(
                       color: Color(0xFF1C3D6E),
                       fontSize: 14,
-                      fontWeight: FontWeight.w400
-                    )
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                   children: [
                     TextSpan(
-                      text: '\nTKT-XGZ987654', //This should be generated dynamically based on the booking details
+                      text:
+                          '\nTKT-XGZ987654', //This should be generated dynamically based on the booking details
                       style: GoogleFonts.plusJakartaSans(
                         textStyle: TextStyle(
                           color: Color(0xFF1C3D6E),
                           fontSize: 16,
-                          fontWeight: FontWeight.w600
-                        )
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    )
-                  ]
-                )
+                    ),
+                  ],
+                ),
               ),
               SizedBox(height: 24),
               Container(
@@ -149,8 +140,8 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                       color: Colors.black.withValues(alpha: 0.12),
                       blurRadius: 8,
                       offset: Offset(0, 4),
-                    )
-                  ]
+                    ),
+                  ],
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
@@ -163,8 +154,8 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                           textStyle: TextStyle(
                             color: Color(0xFF1C3D6E),
                             fontSize: 16,
-                            fontWeight: FontWeight.w600
-                          )
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       SizedBox(height: 8),
@@ -180,8 +171,8 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                                   textStyle: TextStyle(
                                     color: Color(0xFF1C3D6E),
                                     fontSize: 14,
-                                    fontWeight: FontWeight.w400
-                                  )
+                                    fontWeight: FontWeight.w400,
+                                  ),
                                 ),
                               ),
                               Text(
@@ -190,14 +181,14 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                                   textStyle: TextStyle(
                                     color: Color(0xFF1C3D6E),
                                     fontSize: 16,
-                                    fontWeight: FontWeight.w600
-                                  )
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                               Text(
                                 '${widget.bookingDetails['tripStartTime']}, ${widget.bookingDetails['dateOfTravel']}',
-                              )
-                            ]
+                              ),
+                            ],
                           ),
                           Spacer(),
                           Wrap(
@@ -216,11 +207,11 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                                   textStyle: TextStyle(
                                     color: Color(0xFF1C3D6E),
                                     fontSize: 16,
-                                    fontWeight: FontWeight.w600
-                                  )
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
-                              )
-                            ]
+                              ),
+                            ],
                           ),
                           Spacer(),
                           Wrap(
@@ -235,8 +226,8 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                                   textStyle: TextStyle(
                                     color: Color(0xFF1C3D6E),
                                     fontSize: 14,
-                                    fontWeight: FontWeight.w400
-                                  )
+                                    fontWeight: FontWeight.w400,
+                                  ),
                                 ),
                               ),
                               Text(
@@ -245,15 +236,15 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                                   textStyle: TextStyle(
                                     color: Color(0xFF1C3D6E),
                                     fontSize: 16,
-                                    fontWeight: FontWeight.w600
-                                  )
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                               Text(
                                 '04:00 PM, ${widget.bookingDetails['dateOfTravel']}', // This should ideally be the actual arrival time, but for demonstration, it's hardcoded
-                              )
-                            ]
-                          )
+                              ),
+                            ],
+                          ),
                         ],
                       ),
                       SizedBox(height: 16),
@@ -276,19 +267,21 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                                   textStyle: TextStyle(
                                     color: Color(0xFF1C3D6E),
                                     fontSize: 14,
-                                    fontWeight: FontWeight.w400
-                                  )
+                                    fontWeight: FontWeight.w400,
+                                  ),
                                 ),
                               ),
-                              ...widget.bookingDetails['passengers'].map((passenger) {
+                              ...widget.bookingDetails['passengers'].map((
+                                passenger,
+                              ) {
                                 return Text(
                                   '${passenger.fullName}',
                                   style: GoogleFonts.plusJakartaSans(
                                     textStyle: TextStyle(
                                       color: Color(0xFF1C3D6E),
                                       fontSize: 16,
-                                      fontWeight: FontWeight.w600
-                                    )
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 );
                               }).toList(),
@@ -307,24 +300,26 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                                   textStyle: TextStyle(
                                     color: Color(0xFF1C3D6E),
                                     fontSize: 14,
-                                    fontWeight: FontWeight.w400
-                                  )
+                                    fontWeight: FontWeight.w400,
+                                  ),
                                 ),
                               ),
-                              ...widget.bookingDetails['passengers'].map((passenger) {
+                              ...widget.bookingDetails['passengers'].map((
+                                passenger,
+                              ) {
                                 return Text(
                                   '${passenger.seatNumber}',
                                   style: GoogleFonts.plusJakartaSans(
                                     textStyle: TextStyle(
                                       color: Color(0xFF1C3D6E),
                                       fontSize: 16,
-                                      fontWeight: FontWeight.w600
-                                    )
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 );
                               }).toList(),
-                            ]
-                          )
+                            ],
+                          ),
                         ],
                       ),
                       SizedBox(height: 16),
@@ -342,8 +337,8 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                                   textStyle: TextStyle(
                                     color: Color(0xFF1C3D6E),
                                     fontSize: 14,
-                                    fontWeight: FontWeight.w400
-                                  )
+                                    fontWeight: FontWeight.w400,
+                                  ),
                                 ),
                               ),
                               Text(
@@ -352,8 +347,8 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                                   textStyle: TextStyle(
                                     color: Color(0xFF1C3D6E),
                                     fontSize: 16,
-                                    fontWeight: FontWeight.w600
-                                  )
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                             ],
@@ -371,8 +366,8 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                                   textStyle: TextStyle(
                                     color: Color(0xFF1C3D6E),
                                     fontSize: 14,
-                                    fontWeight: FontWeight.w400
-                                  )
+                                    fontWeight: FontWeight.w400,
+                                  ),
                                 ),
                               ),
                               Text(
@@ -381,17 +376,17 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                                   textStyle: TextStyle(
                                     color: Color(0xFF1C3D6E),
                                     fontSize: 16,
-                                    fontWeight: FontWeight.w600
-                                  )
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                             ],
-                          )
+                          ),
                         ],
                       ),
                     ],
                   ),
-                )
+                ),
               ),
               SizedBox(height: 16),
               Container(
@@ -405,8 +400,8 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                       color: Colors.black.withValues(alpha: 0.12),
                       blurRadius: 8,
                       offset: Offset(0, 4),
-                    )
-                  ]
+                    ),
+                  ],
                 ),
                 child: ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -416,8 +411,8 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                       textStyle: TextStyle(
                         color: Color(0xFF1C3D6E),
                         fontSize: 14,
-                        fontWeight: FontWeight.w400
-                      )
+                        fontWeight: FontWeight.w400,
+                      ),
                     ),
                   ),
                   subtitle: Text(
@@ -426,8 +421,8 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                       textStyle: TextStyle(
                         color: Color(0xFF1C3D6E),
                         fontSize: 16,
-                        fontWeight: FontWeight.w600
-                      )
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   trailing: TextButton(
@@ -439,53 +434,45 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                           color: Color(0xFF5B1EFF),
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                        )
-                      )
-                    )
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
               SizedBox(height: 24),
               FilledButton(
-                onPressed: () {
-                  
-                },
+                onPressed: () {},
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(55, 60),
                   backgroundColor: Color(0xFF2D2974),
                   foregroundColor: Color(0xFFE7E8E9),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)
-                  )
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   spacing: 4,
                   children: [
-                    Icon(
-                      Icons.share,
-                      size: 16,
-                      color: Colors.white,
-                    ),
+                    Icon(Icons.share, size: 16, color: Colors.white),
                     Text(
                       'Share Ticket',
                       style: GoogleFonts.plusJakartaSans(
                         textStyle: TextStyle(
-                          color:  Colors.white,
+                          color: Colors.white,
                           fontSize: 14,
-                          fontWeight: FontWeight.w600
-                        )
-                      )
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ],
-                )
+                ),
               ),
               SizedBox(height: 8),
               TextButton(
-                onPressed: () {
-                  
-                },
+                onPressed: () {},
                 child: Text(
                   'My Bookings',
                   style: GoogleFonts.plusJakartaSans(
@@ -493,10 +480,10 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                       color: Color(0xFF1C3D6E),
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                    )
-                  )
-                )
-              )
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
