@@ -137,7 +137,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       });
                                       if (_emailController.text
                                               .trim()
-                                              .isNotEmpty ||
+                                              .isNotEmpty &&
                                           _passwordController.text.isNotEmpty) {
                                         authMessage =
                                             AuthenticationService.login(

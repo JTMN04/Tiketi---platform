@@ -13,15 +13,13 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  //To mimic data from the database
-  final _user = UserModel(
-    fullName: 'Justin Towa',
-    uid: '',
-    email: 'tiketiUser@gmail.com',
-    phoneNumber: '+260 970212345',
-    profileUrl:
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM',
-  );
+  late Future<UserModel?> _futureUser;
+
+  @override
+  void initState() {
+    super.initState();
+    _futureUser = UserModel.fetchUser();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,68 +54,100 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: <Widget>[
-                    Container(
-                      width: 100,
-                      height: 100,
-                      padding: EdgeInsets.all(5),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.1),
-                            blurRadius: 24,
-                            offset: const Offset(0, 3),
+                FutureBuilder(
+                  future: _futureUser,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting &&
+                        !snapshot.hasData) {
+                      return Center(child: CircularProgressIndicator());
+                    }
+                    if (snapshot.hasError ||
+                        !snapshot.hasData ||
+                        snapshot.data == null) {
+                      return Center(
+                        child: Text(
+                          'No profile data found',
+                          style: GoogleFonts.plusJakartaSans(
+                            textStyle: TextStyle(
+                              color: Color(0xFF191c1d),
+                              fontSize: 14,
+                            ),
                           ),
-                        ],
-                      ),
-                      child: CircleAvatar(
-                        radius: 50,
-                        backgroundImage: NetworkImage(_user.profileUrl),
-                      ),
-                    ),
-                    Positioned(
-                      bottom: 1,
-                      right: 1,
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        padding: EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white,
                         ),
-                        child: Icon(
-                          Icons.edit_outlined,
-                          color: Color(0xFF1C3D6E),
+                      );
+                    }
+
+                    final user = snapshot.data!;
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: <Widget>[
+                            Container(
+                              width: 100,
+                              height: 100,
+                              padding: EdgeInsets.all(5),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.1),
+                                    blurRadius: 24,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                              child: CircleAvatar(
+                                radius: 50,
+                                backgroundImage: NetworkImage(user.profileUrl),
+                              ),
+                            ),
+                            Positioned(
+                              bottom: 1,
+                              right: 1,
+                              child: Container(
+                                width: 40,
+                                height: 40,
+                                padding: EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.white,
+                                ),
+                                child: Icon(
+                                  Icons.edit_outlined,
+                                  color: Color(0xFF1C3D6E),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 10),
-                Text(
-                  _user.fullName,
-                  style: GoogleFonts.plusJakartaSans(
-                    textStyle: TextStyle(
-                      color: Color(0xFF191c1d),
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                SizedBox(height: 5),
-                Text(
-                  _user.email,
-                  style: GoogleFonts.plusJakartaSans(
-                    textStyle: TextStyle(
-                      color: Color(0xFF191c1d),
-                      fontSize: 14,
-                    ),
-                  ),
+                        SizedBox(height: 10),
+                        Text(
+                          user.fullName,
+                          style: GoogleFonts.plusJakartaSans(
+                            textStyle: TextStyle(
+                              color: Color(0xFF191c1d),
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 5),
+                        Text(
+                          user.email,
+                          style: GoogleFonts.plusJakartaSans(
+                            textStyle: TextStyle(
+                              color: Color(0xFF191c1d),
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
                 SizedBox(height: 24),
                 Container(

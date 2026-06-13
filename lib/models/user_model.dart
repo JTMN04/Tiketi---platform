@@ -1,4 +1,5 @@
-// import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class UserModel {
   String fullName;
@@ -15,29 +16,43 @@ class UserModel {
     required this.phoneNumber,
   });
 
-  // //Fetch user data
-  // factory UserModel.fetchUser() {
-  //   String fetchedFullName;
-  //   String fetchedUID;
-  //   String? fetchedEmail;
-  //   String? fetchedProfileUrl;
-  //   String fetchedPhoneNumber;
-  //   User? user = FirebaseAuth.instance.currentUser;
+  //Fetch user data
+  static Future<UserModel?> fetchUser() async {
+    String? fetchedFullName;
+    String fetchedUID;
+    String? fetchedEmail;
+    String? fetchedProfileUrl;
+    late String fetchedPhoneNumber;
+    User? currentUser = FirebaseAuth.instance.currentUser;
 
-  //   if(user != null){
-  //     fetchedFullName =
-  //     fetchedUID = user.uid;
-  //     fetchedEmail = user.email;
-  //     fetchedProfileUrl = ;
-  //     fetchedPhoneNumber = ;
-  //   }
+    if (currentUser != null) {
+      fetchedFullName = currentUser.displayName;
+      fetchedUID = currentUser.uid;
+      fetchedEmail = currentUser.email!;
+      fetchedProfileUrl =
+          currentUser.photoURL ??
+          'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM';
 
-  //   return UserModel(
-  //     fullName: (fetchedPhoneNumber!=null)?fetchedPhoneNumber:,
-  //     uid: fetchedUID,
-  //     email: fetchedEmail,
-  //     profileUrl: fetchedProfileUrl
-  //     phoneNumber: fetchedPhoneNumber
-  //   )
-  // }
+      //This is how to fetch a field
+      DocumentSnapshot<Map<String, dynamic>> snapshot = await FirebaseFirestore
+          .instance
+          .collection('users')
+          .doc(currentUser.uid)
+          .get();
+      fetchedPhoneNumber = 'No phone number';
+      if (snapshot.exists && snapshot.data() != null) {
+        fetchedPhoneNumber =
+            snapshot.data()!['phoneNumber'] ?? 'No phone number';
+      }
+
+      return UserModel(
+        fullName: fetchedFullName!,
+        uid: fetchedUID,
+        email: fetchedEmail,
+        profileUrl: fetchedProfileUrl,
+        phoneNumber: fetchedPhoneNumber,
+      );
+    }
+    return null;
+  }
 }

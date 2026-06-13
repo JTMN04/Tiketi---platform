@@ -55,11 +55,14 @@ class AuthenticationService {
         print('firing add user');
         FirestoreService.addUserDetails(
           detail: {
-            'phoneNumber': phoneNumberControllerText.trim(),
             'userName': fullNameControllerText,
+            'email': emailControllerText,
+            'phoneNumber': phoneNumberControllerText.trim(),
           },
           uid: user.uid,
         );
+
+        await user.updateDisplayName(fullNameControllerText);
       }
     } on FirebaseAuthException catch (e) {
       String message = 'An error occurred';
