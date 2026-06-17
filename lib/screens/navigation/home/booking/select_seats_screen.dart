@@ -51,7 +51,9 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
         centerTitle: true,
         leading: IconButton(
           onPressed: () {
-            Navigator.pop(context);
+            if (mounted) {
+              Navigator.pop(context);
+            }
           },
           icon: Icon(Icons.arrow_back, color: Color(0xFF1C3D6E)),
         ),
@@ -366,37 +368,41 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
                         widget.numberOfPassengers > _seatCount;
 
                     if (_selectedSeats.isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          backgroundColor: const Color(0xFFFEEBEE),
-                          behavior: SnackBarBehavior.floating,
-                          content: Text(
-                            'Please select a seat to continue.',
-                            style: GoogleFonts.plusJakartaSans(
-                              textStyle: TextStyle(
-                                color: Color(0xFFBC0101),
-                                fontWeight: FontWeight.w500,
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            backgroundColor: const Color(0xFFFEEBEE),
+                            behavior: SnackBarBehavior.floating,
+                            content: Text(
+                              'Please select a seat to continue.',
+                              style: GoogleFonts.plusJakartaSans(
+                                textStyle: TextStyle(
+                                  color: Color(0xFFBC0101),
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      );
+                        );
+                      }
                     } else if (notEnoughSeatesSelected) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          backgroundColor: const Color(0xFFFEEBEE),
-                          behavior: SnackBarBehavior.floating,
-                          content: Text(
-                            'You have ${widget.numberOfPassengers} passengers more than seats selected.',
-                            style: GoogleFonts.plusJakartaSans(
-                              textStyle: TextStyle(
-                                color: Color(0xFFBC0101),
-                                fontWeight: FontWeight.w500,
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            backgroundColor: const Color(0xFFFEEBEE),
+                            behavior: SnackBarBehavior.floating,
+                            content: Text(
+                              'You have ${widget.numberOfPassengers} passengers more than seats selected.',
+                              style: GoogleFonts.plusJakartaSans(
+                                textStyle: TextStyle(
+                                  color: Color(0xFFBC0101),
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      );
+                        );
+                      }
                     } else {
                       Navigator.push(
                         context,

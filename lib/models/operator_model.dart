@@ -4,27 +4,28 @@ import 'package:tiketi_plan_book_track/models/bus_type_model.dart';
 class OperatorModel {
   final String id;
   final String operatorName;
+  final List<String> busAmenities;
   final String imgUrl;
+  final BusLayout busLayout;
+
   final double? rating;
   final int? reviews;
-  final List<String> busAmenities;
-  final BusLayout busLayout;
-  final String bio;
-  final String phoneNumber;
+  final String? bio;
+  final String? phoneNumber;
   final String? email;
   final String? website;
 
   OperatorModel({
-    required this.operatorName, 
-    required this.imgUrl, 
-    required this.busAmenities, 
+    required this.operatorName,
+    required this.imgUrl,
+    required this.busAmenities,
     required this.id,
     required this.busLayout,
-    required this.bio,
-    required this.phoneNumber,
+    this.phoneNumber,
+    this.bio,
     this.email,
     this.website,
-    this.rating, 
+    this.rating,
     this.reviews,
   });
 
@@ -41,21 +42,20 @@ class OperatorModel {
       'bio': bio,
       'phoneNumber': phoneNumber,
       'email': email,
-      'website': website
+      'website': website,
     };
   }
 
   //Convertig json from database to operator object
   factory OperatorModel.fromJson(DocumentSnapshot doc) {
-    
     return OperatorModel(
-      operatorName: doc['operatorName'] ?? '', 
-      imgUrl: doc['imgUrl'] ?? '', 
-      busAmenities: List<String>.from(doc['busAmenities'] ?? []), 
-      id: doc.id, 
-      busLayout: BusLayout.fromMap(doc['busLayout'] ?? {}), 
-      bio: doc['bio'] ?? '', 
-      phoneNumber: doc['phoneNumber'],
+      operatorName: doc['operatorName'] ?? '',
+      imgUrl: doc['imgUrl'] ?? '',
+      busAmenities: List<String>.from(doc['busAmenities'] ?? []),
+      id: doc.id,
+      busLayout: BusLayout.fromMap(doc['busLayout'] ?? {}),
+      bio: doc['bio'] ?? '',
+      phoneNumber: doc['phoneNumber'] ?? '',
       email: doc['email'] ?? '',
       website: doc['website'] ?? '',
       rating: doc['rating'] ?? 0.0,

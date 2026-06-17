@@ -10,6 +10,7 @@ import 'package:tiketi_plan_book_track/services/storage_service.dart';
 import 'package:tiketi_plan_book_track/screens/navigation/home/bus_operator_screen.dart';
 import 'package:tiketi_plan_book_track/components/isolated_recent_search_history.dart';
 import 'package:tiketi_plan_book_track/components/isolated_popular_operators.dart';
+import 'package:tiketi_plan_book_track/data/trip_details_mockup_data.dart';
 
 const List<String> zambianLocations = [
   // --- Central Province ---
@@ -454,38 +455,42 @@ class _SearchCardState extends State<SearchCard> {
                 if (widget.fromController.text.trim().isEmpty ||
                     widget.toController.text.trim().isEmpty ||
                     widget.dateController.text.trim().isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      backgroundColor: const Color(0xFFFEEBEE),
-                      behavior: SnackBarBehavior.floating,
-                      content: Text(
-                        'Please fill in all fields (From, To, and Date).',
-                        style: GoogleFonts.plusJakartaSans(
-                          textStyle: TextStyle(
-                            color: Color(0xFFBC0101),
-                            fontWeight: FontWeight.w500,
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        backgroundColor: const Color(0xFFFEEBEE),
+                        behavior: SnackBarBehavior.floating,
+                        content: Text(
+                          'Please fill in all fields (From, To, and Date).',
+                          style: GoogleFonts.plusJakartaSans(
+                            textStyle: TextStyle(
+                              color: Color(0xFFBC0101),
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  );
+                    );
+                  }
                 } else if (widget.fromController.text ==
                     widget.toController.text) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      backgroundColor: const Color(0xFFFEEBEE),
-                      behavior: SnackBarBehavior.floating,
-                      content: Text(
-                        'Starting point and destination locations cannot be the same.',
-                        style: GoogleFonts.plusJakartaSans(
-                          textStyle: TextStyle(
-                            color: Color(0xFFBC0101),
-                            fontWeight: FontWeight.w500,
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        backgroundColor: const Color(0xFFFEEBEE),
+                        behavior: SnackBarBehavior.floating,
+                        content: Text(
+                          'Starting point and destination locations cannot be the same.',
+                          style: GoogleFonts.plusJakartaSans(
+                            textStyle: TextStyle(
+                              color: Color(0xFFBC0101),
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  );
+                    );
+                  }
                 } else {
                   widget.saveSearch(
                     from: widget.fromController.text,
@@ -498,9 +503,8 @@ class _SearchCardState extends State<SearchCard> {
                       builder: (context) => SearchResultsScreen(
                         from: widget.fromController.text.trim(),
                         to: widget.toController.text.trim(),
-                        dateOfTravel: DateFormat('MMM d, E')
-                            .format(selectedDate!)
-                            .trim(), //For saftey, send the year too and keep in the background. The database should be able to handle the year and ignore it when comparing dates for search results. This is just to make sure that if the user selects a date in the next year, we can still show them results for that date without any issues.
+                        selectedDate:
+                            selectedDate!, //For saftey, send the year too and keep in the background. The database should be able to handle the year and ignore it when comparing dates for search results. This is just to make sure that if the user selects a date in the next year, we can still show them results for that date without any issues.
                       ),
                     ),
                   );

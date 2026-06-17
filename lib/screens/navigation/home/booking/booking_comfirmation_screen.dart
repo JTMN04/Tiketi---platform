@@ -30,7 +30,9 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
         centerTitle: true,
         leading: IconButton(
           onPressed: () {
-            Navigator.pop(context);
+            if (mounted) {
+              Navigator.pop(context);
+            }
           },
           icon: Icon(Icons.arrow_back, color: Color(0xFF1C3D6E)),
         ),

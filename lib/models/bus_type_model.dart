@@ -20,18 +20,18 @@ class BusLayout {
       'totalSeats': totalSeats,
       'rows': rows,
       'columns': columns,
-      'aisleIndices': aisleIndices
+      'aisleIndices': aisleIndices,
     };
   }
 
-  //Create a BusLayout object from the downloaded database 
+  //Create a BusLayout object from the downloaded database
   factory BusLayout.fromMap(Map<String, dynamic> map) {
     return BusLayout(
       busName: map['busName'] ?? '',
       totalSeats: map['totalSeats'] ?? 0,
       rows: map['rows'] ?? 0,
       columns: map['columns'] ?? 0,
-      aisleIndices: List<int>.from(map['aisleIndices'] ?? [])
+      aisleIndices: List<int>.from(map['aisleIndices'] ?? []),
     );
   }
 }

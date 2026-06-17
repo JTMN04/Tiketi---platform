@@ -116,7 +116,8 @@ class _RecentSearchesHistoryChipsState
 
   DateTime? selectedDate;
   Future<void> _selectDate({required String from, required String to}) async {
-    String newSearchDate = '';
+    DateTime? newSearchDate;
+    String storeSearchDate = '';
     final DateTime dateNow = DateTime.now();
     final DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -130,20 +131,21 @@ class _RecentSearchesHistoryChipsState
     setState(() {
       if (!(pickedDate == null)) {
         selectedDate = pickedDate;
-        newSearchDate = selectedDate != null
+        storeSearchDate = selectedDate != null
             ? DateFormat('MMM d, yyyy').format(selectedDate!)
             : '';
+        newSearchDate = selectedDate!;
         Navigator.push(
           context,
           MaterialPageRoute(
             builder: (context) => SearchResultsScreen(
               from: from,
               to: to,
-              dateOfTravel: newSearchDate,
+              selectedDate: newSearchDate,
             ),
           ),
         );
-        widget.saveSearch(from: from, to: to, newDate: newSearchDate);
+        widget.saveSearch(from: from, to: to, newDate: storeSearchDate);
         isPressed = true;
       } else {
         isPressed = false;

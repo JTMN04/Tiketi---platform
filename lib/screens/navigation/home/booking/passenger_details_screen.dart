@@ -43,21 +43,23 @@ class _PassengerDetailsScreenState extends State<PassengerDetailsScreen> {
 
   //To show the error corespoding to the empty field
   void showErrorMassage(String errorMassage) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: const Color(0xFFFEEBEE),
-        behavior: SnackBarBehavior.floating,
-        content: Text(
-          errorMassage,
-          style: GoogleFonts.plusJakartaSans(
-            textStyle: TextStyle(
-              color: Color(0xFFBC0101),
-              fontWeight: FontWeight.w500,
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: const Color(0xFFFEEBEE),
+          behavior: SnackBarBehavior.floating,
+          content: Text(
+            errorMassage,
+            style: GoogleFonts.plusJakartaSans(
+              textStyle: TextStyle(
+                color: Color(0xFFBC0101),
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
+    }
   }
 
   //To put together passenger
@@ -114,7 +116,9 @@ class _PassengerDetailsScreenState extends State<PassengerDetailsScreen> {
         centerTitle: true,
         leading: IconButton(
           onPressed: () {
-            Navigator.pop(context);
+            if (mounted) {
+              Navigator.pop(context);
+            }
           },
           icon: Icon(Icons.arrow_back, color: Color(0xFF1C3D6E)),
         ),

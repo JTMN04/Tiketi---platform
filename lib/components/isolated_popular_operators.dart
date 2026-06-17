@@ -58,7 +58,8 @@ class _PopularOperatorsCardState extends State<PopularOperatorsCard> {
     return FutureBuilder<QuerySnapshot<Map<String, dynamic>>>(
       future: widget.popularOperators,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            !snapshot.hasData) {
           return Center(child: CircularProgressIndicator());
         }
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {

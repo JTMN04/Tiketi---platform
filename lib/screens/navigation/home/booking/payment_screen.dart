@@ -59,7 +59,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
         leading: IconButton(
           onPressed: () {
             widget.passengerDetails.clear();
-            Navigator.pop(context);
+            if (mounted) {
+              Navigator.pop(context);
+            }
           },
           icon: Icon(Icons.arrow_back, color: Color(0xFF1C3D6E)),
         ),
