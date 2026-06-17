@@ -18,15 +18,15 @@ class UserModel {
 
   //Fetch user data
   static Future<UserModel?> fetchUser() async {
-    String? fetchedFullName;
+    String fetchedFullName;
     String fetchedUID;
-    String? fetchedEmail;
+    String fetchedEmail;
     String? fetchedProfileUrl;
     late String fetchedPhoneNumber;
     User? currentUser = FirebaseAuth.instance.currentUser;
 
     if (currentUser != null) {
-      fetchedFullName = currentUser.displayName;
+      fetchedFullName = currentUser.displayName!;
       fetchedUID = currentUser.uid;
       fetchedEmail = currentUser.email!;
       fetchedProfileUrl =
@@ -46,7 +46,7 @@ class UserModel {
       }
 
       return UserModel(
-        fullName: fetchedFullName!,
+        fullName: fetchedFullName,
         uid: fetchedUID,
         email: fetchedEmail,
         profileUrl: fetchedProfileUrl,

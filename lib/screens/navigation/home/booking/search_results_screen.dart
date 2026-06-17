@@ -2,30 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/models/user_model.dart';
 import 'package:tiketi_plan_book_track/screens/navigation/home/booking/select_seats_screen.dart';
-import 'package:tiketi_plan_book_track/models/bus_type_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 
-//To support the mock up database
-import 'dart:math';
 import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
-
-//To Mock database data
-// Helper to easily randomize combinations of amenities
-List<String> _getRandomAmenities() {
-  final allAmenities = [
-    'wifi',
-    'power',
-    'ac_unit',
-    'snacks',
-  ]; // Toilets can also be added as an amenity, but I left it out for now because not all buses have them and I wanted to have a good mix of amenities in the mock data.
-  final random = Random();
-
-  // Shuffles and takes a random amount of items (at least 1, up to all 3)
-  final count = random.nextInt(allAmenities.length) + 1;
-  final shuffled = List<String>.from(allAmenities)..shuffle(random);
-  return shuffled.take(count).toList();
-}
 
 class SearchResultsScreen extends StatefulWidget {
   const SearchResultsScreen({
@@ -225,7 +205,65 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (!snapshot.hasData || snapshot.data == null) {
-                  return SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Container(
+                      margin: EdgeInsetsGeometry.symmetric(vertical: 50),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            'No trips found',
+                            style: GoogleFonts.plusJakartaSans(
+                              textStyle: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: const Color(0xFF1C3D6E),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'There are no trips going from ${widget.from} to ${widget.to} on $dateOfTravel. Try to refresh or enter a new route or date',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.plusJakartaSans(
+                              textStyle: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: const Color(0xFF1C3D6E),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          FilledButton(
+                            onPressed: () {
+                              setState(() {
+                                tripsAvailable = _fetchavailableTrips();
+                              });
+                            },
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(55, 60),
+                              backgroundColor: Color(0xFF2D2974),
+                              foregroundColor: Color(0xFFE7E8E9),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            child: Text(
+                              'Refresh',
+                              style: GoogleFonts.plusJakartaSans(
+                                textStyle: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
                 }
 
                 final List<TripDetailsModel> availableTrips = snapshot.data!;
@@ -234,6 +272,67 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                   scrollDirection: Axis.vertical,
                   itemCount: availableTrips.length + 1,
                   itemBuilder: (context, index) {
+                    if (availableTrips.isEmpty) {
+                      return Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Container(
+                          margin: EdgeInsetsGeometry.symmetric(vertical: 50),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Text(
+                                'No trips found',
+                                style: GoogleFonts.plusJakartaSans(
+                                  textStyle: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: const Color(0xFF1C3D6E),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'There are no trips going from ${widget.from} to ${widget.to} on $dateOfTravel. Try to refresh or enter a new route or date',
+                                textAlign: TextAlign.center,
+                                style: GoogleFonts.plusJakartaSans(
+                                  textStyle: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    color: const Color(0xFF1C3D6E),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              FilledButton(
+                                onPressed: () {
+                                  setState(() {
+                                    tripsAvailable = _fetchavailableTrips();
+                                  });
+                                },
+                                style: FilledButton.styleFrom(
+                                  minimumSize: const Size(55, 60),
+                                  backgroundColor: Color(0xFF2D2974),
+                                  foregroundColor: Color(0xFFE7E8E9),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                ),
+                                child: Text(
+                                  'Refresh',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    textStyle: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
                     if (index == 0) {
                       return FilterChips(activeFilters: _activeFilters);
                     }

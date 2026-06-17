@@ -23,15 +23,8 @@ class PassengerDetailsScreen extends StatefulWidget {
 }
 
 class _PassengerDetailsScreenState extends State<PassengerDetailsScreen> {
-  final _user = UserModel(
-    fullName: 'Justin Towa',
-    uid: '',
-    email: 'tiketiUser@gmail.com',
-    phoneNumber: '+260 970212345',
-    profileUrl:
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM',
-  );
-
+  late Future<UserModel?> userFuture;
+  UserModel? user;
   final List<TextEditingController> _fullNameControllers =
       []; //To store dynamically generated text field controllers
   final List<TextEditingController> _phoneNumberControllers = [];
@@ -85,6 +78,7 @@ class _PassengerDetailsScreenState extends State<PassengerDetailsScreen> {
       _phoneNumberControllers.add(TextEditingController());
       _isChecked.add(false);
     }
+    userFuture = UserModel.fetchUser();
   }
 
   @override
@@ -125,7 +119,10 @@ class _PassengerDetailsScreenState extends State<PassengerDetailsScreen> {
         actions: <Widget>[
           CircleAvatar(
             radius: 20,
-            backgroundImage: NetworkImage(_user.profileUrl),
+            backgroundImage: NetworkImage(
+              user?.profileUrl ??
+                  'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM',
+            ),
           ),
           const SizedBox(width: 16),
         ],
@@ -139,249 +136,273 @@ class _PassengerDetailsScreenState extends State<PassengerDetailsScreen> {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-              child: ListView.builder(
-                itemCount: widget.numberOfPassengers + 1,
-                itemBuilder: (context, index) {
-                  if (index == 0) {
-                    return TripDetailsCard(widget: widget);
+              child: FutureBuilder(
+                future: userFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
                   }
-
-                  final numberOfPassengersIndex = index - 1;
-
-                  if (numberOfPassengersIndex == 0) {
-                    _fullNameControllers[numberOfPassengersIndex].text =
-                        _user.fullName;
-                    _phoneNumberControllers[numberOfPassengersIndex].text =
-                        _user.phoneNumber.substring(4);
-                    _emailController.text = _user.email;
+                  if (!snapshot.hasData || snapshot.data == null) {
+                    const SizedBox.shrink();
                   }
+                  final user = snapshot.data!;
 
-                  return Container(
-                    margin: EdgeInsets.symmetric(vertical: 8),
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      shape: BoxShape.rectangle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.12),
-                          blurRadius: 8,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.person_outlined,
-                              color: Color(0xFF1C3D6E),
+                  return ListView.builder(
+                    itemCount: widget.numberOfPassengers + 1,
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return TripDetailsCard(widget: widget);
+                      }
+
+                      final numberOfPassengersIndex = index - 1;
+
+                      if (numberOfPassengersIndex == 0) {
+                        _fullNameControllers[numberOfPassengersIndex].text =
+                            user.fullName;
+                        _phoneNumberControllers[numberOfPassengersIndex].text =
+                            user.phoneNumber;
+                        _emailController.text = user.email;
+                      }
+
+                      return Container(
+                        margin: EdgeInsets.symmetric(vertical: 8),
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          shape: BoxShape.rectangle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.12),
+                              blurRadius: 8,
+                              offset: Offset(0, 2),
                             ),
-                            SizedBox(width: 8),
-                            RichText(
-                              text: TextSpan(
-                                style: GoogleFonts.plusJakartaSans(
-                                  textStyle: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF1C3D6E),
-                                  ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.person_outlined,
+                                  color: Color(0xFF1C3D6E),
                                 ),
-                                children: [
-                                  TextSpan(
-                                    text:
-                                        'Passenger  ${numberOfPassengersIndex + 1}',
-                                  ),
-                                  if (numberOfPassengersIndex == 0)
-                                    TextSpan(
-                                      text: ' (Primary Contact)',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.normal,
+                                SizedBox(width: 8),
+                                RichText(
+                                  text: TextSpan(
+                                    style: GoogleFonts.plusJakartaSans(
+                                      textStyle: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF1C3D6E),
                                       ),
                                     ),
-                                ],
-                              ),
-                            ),
-                            Spacer(),
-                            if (numberOfPassengersIndex > 0)
-                              Container(
-                                padding: EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: Color(0xFFEDEEEF),
-                                  borderRadius: BorderRadius.circular(6),
-                                  shape: BoxShape.rectangle,
-                                ),
-                                child: Text(
-                                  'Seat ${widget.selectedSeats[numberOfPassengersIndex]}',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    textStyle: TextStyle(
-                                      color: Color(0xFF1C3D6E),
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w500,
-                                    ),
+                                    children: [
+                                      TextSpan(
+                                        text:
+                                            'Passenger  ${numberOfPassengersIndex + 1}',
+                                      ),
+                                      if (numberOfPassengersIndex == 0)
+                                        TextSpan(
+                                          text: ' (Primary Contact)',
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.normal,
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                 ),
+                                Spacer(),
+                                if (numberOfPassengersIndex > 0)
+                                  Container(
+                                    padding: EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: Color(0xFFEDEEEF),
+                                      borderRadius: BorderRadius.circular(6),
+                                      shape: BoxShape.rectangle,
+                                    ),
+                                    child: Text(
+                                      'Seat ${widget.selectedSeats[numberOfPassengersIndex]}',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        textStyle: TextStyle(
+                                          color: Color(0xFF1C3D6E),
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            SizedBox(height: 20),
+                            Divider(height: 0.1),
+                            SizedBox(height: 20),
+                            TextField(
+                              controller:
+                                  _fullNameControllers[numberOfPassengersIndex],
+                              obscureText: false,
+                              decoration: const InputDecoration(
+                                filled: true,
+                                fillColor: Color(0xFFf3f4f5),
+                                enabledBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color: Color(0xFFf3f4f5),
+                                  ),
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(12),
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(12),
+                                  ),
+                                  borderSide: BorderSide(
+                                    color: Color(0xFF2D2974),
+                                    width: 2,
+                                  ),
+                                ),
+                                prefixIcon: Icon(
+                                  Icons.badge_outlined,
+                                  size: 20,
+                                ),
+                                labelText: 'Full Name',
+                              ),
+                            ),
+                            if (numberOfPassengersIndex == 0)
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  SizedBox(height: 16),
+                                  TextField(
+                                    controller: _emailController,
+                                    obscureText: false,
+                                    decoration: const InputDecoration(
+                                      filled: true,
+                                      fillColor: Color(0xFFf3f4f5),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                          color: Color(0xFFf3f4f5),
+                                        ),
+                                        borderRadius: BorderRadius.all(
+                                          Radius.circular(12),
+                                        ),
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.all(
+                                          Radius.circular(12),
+                                        ),
+                                        borderSide: BorderSide(
+                                          color: Color(0xFF2D2974),
+                                          width: 2,
+                                        ),
+                                      ),
+                                      prefixIcon: Icon(
+                                        Icons.mail_outlined,
+                                        size: 20,
+                                      ),
+                                      labelText: 'Email Address',
+                                    ),
+                                  ),
+                                  SizedBox(height: 8),
+                                  Text("We'll send your e-ticket here."),
+                                ],
+                              ),
+                            SizedBox(height: 16),
+                            TextField(
+                              controller:
+                                  _phoneNumberControllers[numberOfPassengersIndex],
+                              obscureText: false,
+                              decoration: const InputDecoration(
+                                filled: true,
+                                fillColor: Color(0xFFf3f4f5),
+                                enabledBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color: Color(0xFFf3f4f5),
+                                  ),
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(12),
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(12),
+                                  ),
+                                  borderSide: BorderSide(
+                                    color: Color(0xFF2D2974),
+                                    width: 2,
+                                  ),
+                                ),
+                                prefixIcon: Icon(Icons.call_outlined, size: 20),
+                                prefixText: '+260 | ',
+                                labelText: 'Phone Number',
+                              ),
+                            ),
+                            if (numberOfPassengersIndex > 0)
+                              Row(
+                                children: [
+                                  Checkbox(
+                                    checkColor: Colors.white,
+                                    fillColor: WidgetStateColor.resolveWith((
+                                      Set<WidgetState> states,
+                                    ) {
+                                      if (states.contains(
+                                        WidgetState.selected,
+                                      )) {
+                                        return const Color(0xFF1C3D6E);
+                                      }
+                                      return Colors.white;
+                                    }),
+                                    side: WidgetStateBorderSide.resolveWith((
+                                      Set<WidgetState> states,
+                                    ) {
+                                      if (states.contains(
+                                        WidgetState.selected,
+                                      )) {
+                                        return const BorderSide(
+                                          color: Color(0xFF1C3D6E),
+                                          width: 2.0,
+                                        );
+                                      }
+                                      return const BorderSide(
+                                        color: Colors.grey,
+                                        width: 2.0,
+                                      );
+                                    }),
+                                    value: _isChecked[numberOfPassengersIndex],
+                                    onChanged: (bool? value) {
+                                      setState(() {
+                                        _isChecked[numberOfPassengersIndex] =
+                                            value ?? false;
+                                        if (_isChecked[numberOfPassengersIndex]) {
+                                          _phoneNumberControllers[numberOfPassengersIndex]
+                                                  .text =
+                                              _phoneNumberControllers[0].text;
+                                        } else {
+                                          _phoneNumberControllers[numberOfPassengersIndex]
+                                                  .text =
+                                              '';
+                                        }
+                                      });
+                                    },
+                                  ),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    'Use primary phone',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      textStyle: TextStyle(
+                                        color: Color(0xFF1C3D6E),
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                           ],
                         ),
-                        SizedBox(height: 20),
-                        Divider(height: 0.1),
-                        SizedBox(height: 20),
-                        TextField(
-                          controller:
-                              _fullNameControllers[numberOfPassengersIndex],
-                          obscureText: false,
-                          decoration: const InputDecoration(
-                            filled: true,
-                            fillColor: Color(0xFFf3f4f5),
-                            enabledBorder: OutlineInputBorder(
-                              borderSide: BorderSide(color: Color(0xFFf3f4f5)),
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(12),
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(12),
-                              ),
-                              borderSide: BorderSide(
-                                color: Color(0xFF2D2974),
-                                width: 2,
-                              ),
-                            ),
-                            prefixIcon: Icon(Icons.badge_outlined, size: 20),
-                            labelText: 'Full Name',
-                          ),
-                        ),
-                        if (numberOfPassengersIndex == 0)
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              SizedBox(height: 16),
-                              TextField(
-                                controller: _emailController,
-                                obscureText: false,
-                                decoration: const InputDecoration(
-                                  filled: true,
-                                  fillColor: Color(0xFFf3f4f5),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderSide: BorderSide(
-                                      color: Color(0xFFf3f4f5),
-                                    ),
-                                    borderRadius: BorderRadius.all(
-                                      Radius.circular(12),
-                                    ),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.all(
-                                      Radius.circular(12),
-                                    ),
-                                    borderSide: BorderSide(
-                                      color: Color(0xFF2D2974),
-                                      width: 2,
-                                    ),
-                                  ),
-                                  prefixIcon: Icon(
-                                    Icons.mail_outlined,
-                                    size: 20,
-                                  ),
-                                  labelText: 'Email Address',
-                                ),
-                              ),
-                              SizedBox(height: 8),
-                              Text("We'll send your e-ticket here."),
-                            ],
-                          ),
-                        SizedBox(height: 16),
-                        TextField(
-                          controller:
-                              _phoneNumberControllers[numberOfPassengersIndex],
-                          obscureText: false,
-                          decoration: const InputDecoration(
-                            filled: true,
-                            fillColor: Color(0xFFf3f4f5),
-                            enabledBorder: OutlineInputBorder(
-                              borderSide: BorderSide(color: Color(0xFFf3f4f5)),
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(12),
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(12),
-                              ),
-                              borderSide: BorderSide(
-                                color: Color(0xFF2D2974),
-                                width: 2,
-                              ),
-                            ),
-                            prefixIcon: Icon(Icons.call_outlined, size: 20),
-                            prefixText: '+260 | ',
-                            labelText: 'Phone Number',
-                          ),
-                        ),
-                        if (numberOfPassengersIndex > 0)
-                          Row(
-                            children: [
-                              Checkbox(
-                                checkColor: Colors.white,
-                                fillColor: WidgetStateColor.resolveWith((
-                                  Set<WidgetState> states,
-                                ) {
-                                  if (states.contains(WidgetState.selected)) {
-                                    return const Color(0xFF1C3D6E);
-                                  }
-                                  return Colors.white;
-                                }),
-                                side: WidgetStateBorderSide.resolveWith((
-                                  Set<WidgetState> states,
-                                ) {
-                                  if (states.contains(WidgetState.selected)) {
-                                    return const BorderSide(
-                                      color: Color(0xFF1C3D6E),
-                                      width: 2.0,
-                                    );
-                                  }
-                                  return const BorderSide(
-                                    color: Colors.grey,
-                                    width: 2.0,
-                                  );
-                                }),
-                                value: _isChecked[numberOfPassengersIndex],
-                                onChanged: (bool? value) {
-                                  setState(() {
-                                    _isChecked[numberOfPassengersIndex] =
-                                        value ?? false;
-                                    if (_isChecked[numberOfPassengersIndex]) {
-                                      _phoneNumberControllers[numberOfPassengersIndex]
-                                              .text =
-                                          _phoneNumberControllers[0].text;
-                                    } else {
-                                      _phoneNumberControllers[numberOfPassengersIndex]
-                                              .text =
-                                          '';
-                                    }
-                                  });
-                                },
-                              ),
-                              SizedBox(width: 8),
-                              Text(
-                                'Use primary phone',
-                                style: GoogleFonts.plusJakartaSans(
-                                  textStyle: TextStyle(
-                                    color: Color(0xFF1C3D6E),
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                      ],
-                    ),
+                      );
+                    },
                   );
                 },
               ),

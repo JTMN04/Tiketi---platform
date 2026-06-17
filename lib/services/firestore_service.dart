@@ -1,6 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:tiketi_plan_book_track/data/operator_mockup_data.dart';
-import 'package:tiketi_plan_book_track/models/operator_model.dart';
 
 class FirestoreService {
   //Write operators to the database
