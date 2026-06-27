@@ -1,17 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:tiketi_plan_book_track/components/ticket_qr_code.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:tiketi_plan_book_track/models/ticket_model.dart';
+import 'package:tiketi_plan_book_track/screens/navigation/home/home_screen.dart';
 
 class BookingComfirmation extends StatefulWidget {
   final dynamic
   bookingDetails; // This should be a model class representing the booking details
+  final Future<String> bookingPnr;
 
-  const BookingComfirmation({super.key, required this.bookingDetails});
+  const BookingComfirmation({
+    super.key,
+    required this.bookingDetails,
+    required this.bookingPnr,
+  });
 
   @override
   State<BookingComfirmation> createState() => _BookingComfirmationState();
 }
 
 class _BookingComfirmationState extends State<BookingComfirmation> {
+  bool _isLoading = false;
+  Future<QuerySnapshot<Map<String, dynamic>>> _getTicketInfo() async {
+    final pnr = await widget.bookingPnr;
+    QuerySnapshot<Map<String, dynamic>> snapshot = await FirebaseFirestore
+        .instance
+        .collection('tickets')
+        .where('bookingId', isEqualTo: pnr)
+        .get();
+    return snapshot;
+  }
+
+  late Future<QuerySnapshot<Map<String, dynamic>>> ticketSnapshot;
+
+  @override
+  void initState() {
+    super.initState();
+    ticketSnapshot = _getTicketInfo();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -31,7 +59,7 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
         leading: IconButton(
           onPressed: () {
             if (mounted) {
-              Navigator.pop(context);
+              Navigator.popUntil(context, (route) => route.isFirst);
             }
           },
           icon: Icon(Icons.arrow_back, color: Color(0xFF1C3D6E)),
@@ -89,49 +117,94 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
                 ),
               ),
               SizedBox(height: 24),
-              Container(
-                width: 150,
-                height: 150,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.12),
-                      blurRadius: 8,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 8),
-              Text.rich(
-                textAlign: TextAlign.center,
-                TextSpan(
-                  text: 'Ticket ID',
-                  style: GoogleFonts.plusJakartaSans(
-                    textStyle: TextStyle(
-                      color: Color(0xFF1C3D6E),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                  children: [
-                    TextSpan(
-                      text:
-                          '\nTKT-XGZ987654', //This should be generated dynamically based on the booking details
-                      style: GoogleFonts.plusJakartaSans(
-                        textStyle: TextStyle(
-                          color: Color(0xFF1C3D6E),
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
+              FutureBuilder(
+                future: ticketSnapshot,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    _isLoading = true;
+                    return Center(
+                      child: Container(
+                        margin: EdgeInsets.fromLTRB(0, 0, 0, 8),
+                        child: CircularProgressIndicator(),
                       ),
-                    ),
-                  ],
-                ),
+                    );
+                  }
+                  if (!snapshot.hasData ||
+                      snapshot.data!.docs.isEmpty ||
+                      snapshot.data == null) {
+                    const SizedBox.shrink();
+                  }
+                  if (snapshot.hasData ||
+                      snapshot.connectionState == ConnectionState.done) {
+                    _isLoading = false;
+                  }
+                  print('working');
+                  print(snapshot.data);
+
+                  final List<TicketModel> tickets = snapshot.data!.docs.map((
+                    docs,
+                  ) {
+                    return TicketModel.fromJson(docs);
+                  }).toList();
+                  print(tickets);
+                  return ListView.builder(
+                    shrinkWrap: true,
+                    physics: NeverScrollableScrollPhysics(),
+                    scrollDirection: Axis.vertical,
+                    itemCount: tickets.length,
+                    itemBuilder: (context, index) {
+                      if (tickets.length == 1) {
+                        return QrCode(
+                          displayTicketId: tickets[index].displayTicketId,
+                          ticketId: tickets[index].ticketId,
+                        );
+                      } else {
+                        return Container(
+                          margin: EdgeInsets.fromLTRB(0, 0, 0, 8),
+                          child: ListTileTheme(
+                            tileColor: Colors.white,
+                            child: ExpansionTile(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  12,
+                                ), // Radius when expanded
+                              ),
+                              collapsedShape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  12,
+                                ), // Radius when closed
+                              ),
+                              collapsedBackgroundColor: Colors.white,
+                              title: Text(
+                                tickets[index].fullName,
+                                style: GoogleFonts.plusJakartaSans(
+                                  textStyle: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ),
+                              subtitle: Text(
+                                'Seat: ${tickets[index].seatNumber.toString()}',
+                                style: GoogleFonts.plusJakartaSans(
+                                  textStyle: TextStyle(fontSize: 14),
+                                ),
+                              ),
+                              children: <Widget>[
+                                QrCode(
+                                  displayTicketId:
+                                      tickets[index].displayTicketId,
+                                  ticketId: tickets[index].ticketId,
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
+                    },
+                  );
+                },
               ),
-              SizedBox(height: 24),
               Container(
                 width: double.infinity,
                 decoration: BoxDecoration(

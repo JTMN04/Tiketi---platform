@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/models/operator_model.dart';
 import 'package:tiketi_plan_book_track/screens/navigation/home/bus_operator_screen.dart';
+import 'package:skeletonizer/skeletonizer.dart';
+import 'package:tiketi_plan_book_track/models/operator_model.dart';
 
 class IsolatedPopularOperators extends StatefulWidget {
   final Future<QuerySnapshot<Map<String, dynamic>>> popularOperators;
@@ -53,6 +55,8 @@ class PopularOperatorsCard extends StatefulWidget {
 }
 
 class _PopularOperatorsCardState extends State<PopularOperatorsCard> {
+  bool _isLoading = false;
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<QuerySnapshot<Map<String, dynamic>>>(
@@ -60,123 +64,135 @@ class _PopularOperatorsCardState extends State<PopularOperatorsCard> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting &&
             !snapshot.hasData) {
-          return Center(child: CircularProgressIndicator());
+          _isLoading = true;
         }
-        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+        if (!_isLoading && (!snapshot.hasData || snapshot.data!.docs.isEmpty)) {
           return SizedBox.shrink();
         }
+        if (snapshot.hasData ||
+            snapshot.connectionState == ConnectionState.done) {
+          _isLoading = false;
+        }
 
-        final popularOperators = snapshot.data!.docs.map((operatorJson) {
-          return OperatorModel.fromJson(operatorJson);
-        }).toList();
+        final List<OperatorModel> popularOperators = !_isLoading
+            ? snapshot.data!.docs.map((operatorJson) {
+                return OperatorModel.fromJson(operatorJson);
+              }).toList()
+            : List.generate(5, (index) => OperatorModel.dummy());
 
-        return ListView.builder(
-          scrollDirection: Axis.horizontal,
-          itemCount: popularOperators.length,
-          itemBuilder: (context, index) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-              child: GestureDetector(
-                onTap: () {
-                  print(popularOperators[index].id);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => BusOperatorScreen(
-                        operatorId: popularOperators[index].id,
+        return Skeletonizer(
+          enabled: _isLoading,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: popularOperators.length,
+            itemBuilder: (context, index) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16,
+                  horizontal: 8,
+                ),
+                child: GestureDetector(
+                  onTap: () {
+                    print(popularOperators[index].id);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => BusOperatorScreen(
+                          operatorId: popularOperators[index].id,
+                        ),
                       ),
+                    );
+                  },
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Color(0xFFE9ECEF)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.12),
+                          blurRadius: 5,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
-                  );
-                },
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Color(0xFFE9ECEF)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.12),
-                        blurRadius: 5,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    //Use ListTile Widget
-                    spacing: 4,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Container(
-                            width: 60,
-                            height: 55,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: Color(0xFFCBD5E1)),
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(6),
-                              child: Image.network(
-                                popularOperators[index].imgUrl,
-                                fit: BoxFit.cover,
+                    child: Column(
+                      //Use ListTile Widget
+                      spacing: 4,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 60,
+                              height: 55,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(color: Color(0xFFCBD5E1)),
                               ),
-                            ),
-                          ),
-                          SizedBox(width: 16),
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: 4,
-                            children: [
-                              Text(
-                                popularOperators[index].operatorName,
-                                style: GoogleFonts.plusJakartaSans(
-                                  textStyle: TextStyle(
-                                    color: Color(0xFF2D2974),
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(6),
+                                child: Image.network(
+                                  popularOperators[index].imgUrl,
+                                  fit: BoxFit.cover,
                                 ),
                               ),
-                              Row(
-                                children: [
-                                  Icon(Icons.star, color: Colors.amberAccent),
-                                  Text(
-                                    '${popularOperators[index].rating}',
-                                    style: GoogleFonts.plusJakartaSans(),
-                                  ),
-                                  SizedBox(width: 8),
-                                  Text(
-                                    '(${popularOperators[index].reviews} reviews)',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      textStyle: TextStyle(
-                                        color: Color(
-                                          0xFF1C3D6E,
-                                        ).withValues(alpha: 0.7),
-                                        fontWeight: FontWeight.w400,
-                                      ),
+                            ),
+                            SizedBox(width: 16),
+                            Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 4,
+                              children: [
+                                Text(
+                                  popularOperators[index].operatorName,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    textStyle: TextStyle(
+                                      color: Color(0xFF2D2974),
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 10),
-                      BuildBusAnemitieshistoryChips(
-                        busAmenities: popularOperators[index].busAmenities,
-                      ),
-                    ],
+                                ),
+                                Row(
+                                  children: [
+                                    Icon(Icons.star, color: Colors.amberAccent),
+                                    Text(
+                                      '${popularOperators[index].rating}',
+                                      style: GoogleFonts.plusJakartaSans(),
+                                    ),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      '(${popularOperators[index].reviews} reviews)',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        textStyle: TextStyle(
+                                          color: Color(
+                                            0xFF1C3D6E,
+                                          ).withValues(alpha: 0.7),
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 10),
+                        BuildBusAnemitieshistoryChips(
+                          busAmenities: popularOperators[index].busAmenities,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         );
       },
     );

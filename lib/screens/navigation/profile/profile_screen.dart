@@ -4,6 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/models/user_model.dart';
 import 'package:tiketi_plan_book_track/screens/navigation/profile/sub_screens/saved_operators.dart';
 import 'package:tiketi_plan_book_track/services/authentication_service.dart';
+import 'package:tiketi_plan_book_track/screens/navigation/profile/sub_screens/my_bookings_screen.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, title});
@@ -14,6 +16,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   late Future<UserModel?> _futureUser;
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -59,11 +62,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting &&
                         !snapshot.hasData) {
-                      return Center(child: CircularProgressIndicator());
+                      _isLoading = true;
                     }
-                    if (snapshot.hasError ||
-                        !snapshot.hasData ||
-                        snapshot.data == null) {
+                    if (!_isLoading &&
+                        (snapshot.hasError ||
+                            !snapshot.hasData ||
+                            snapshot.data == null)) {
                       return Center(
                         child: Text(
                           'No profile data found',
@@ -76,76 +80,109 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       );
                     }
+                    if (snapshot.hasData ||
+                        snapshot.connectionState == ConnectionState.done) {
+                      _isLoading = false;
+                    }
 
-                    final user = snapshot.data!;
+                    final UserModel user = !_isLoading
+                        ? snapshot.data!
+                        : UserModel.dummy();
 
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Stack(
-                          clipBehavior: Clip.none,
-                          children: <Widget>[
-                            Container(
-                              width: 100,
-                              height: 100,
-                              padding: EdgeInsets.all(5),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.1),
-                                    blurRadius: 24,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ],
-                              ),
-                              child: CircleAvatar(
-                                radius: 50,
-                                backgroundImage: NetworkImage(user.profileUrl),
-                              ),
+                    return Skeletonizer(
+                      enabled: _isLoading,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 16,
                             ),
-                            Positioned(
-                              bottom: 1,
-                              right: 1,
-                              child: Container(
-                                width: 40,
-                                height: 40,
-                                padding: EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.white,
-                                ),
-                                child: Icon(
-                                  Icons.edit_outlined,
-                                  color: Color(0xFF1C3D6E),
-                                ),
-                              ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
                             ),
-                          ],
-                        ),
-                        SizedBox(height: 10),
-                        Text(
-                          user.fullName,
-                          style: GoogleFonts.plusJakartaSans(
-                            textStyle: TextStyle(
-                              color: Color(0xFF191c1d),
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
+                            child: Row(
+                              children: [
+                                Stack(
+                                  clipBehavior: Clip.none,
+                                  children: <Widget>[
+                                    Container(
+                                      width: 100,
+                                      height: 100,
+                                      padding: EdgeInsets.all(5),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        shape: BoxShape.circle,
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withValues(
+                                              alpha: 0.1,
+                                            ),
+                                            blurRadius: 24,
+                                            offset: const Offset(0, 3),
+                                          ),
+                                        ],
+                                      ),
+                                      child: CircleAvatar(
+                                        radius: 50,
+                                        backgroundImage: NetworkImage(
+                                          user.profileUrl,
+                                        ),
+                                      ),
+                                    ),
+                                    Positioned(
+                                      bottom: 1,
+                                      right: 1,
+                                      child: Container(
+                                        width: 40,
+                                        height: 40,
+                                        padding: EdgeInsets.all(10),
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: Colors.white,
+                                        ),
+                                        child: Icon(
+                                          Icons.edit_outlined,
+                                          color: Color(0xFF1C3D6E),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(width: 16),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      user.fullName,
+                                      style: GoogleFonts.plusJakartaSans(
+                                        textStyle: TextStyle(
+                                          color: Color(0xFF191c1d),
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(height: 4),
+                                    Text(
+                                      user.email,
+                                      style: GoogleFonts.plusJakartaSans(
+                                        textStyle: TextStyle(
+                                          color: Color(0xFF191c1d),
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                        SizedBox(height: 5),
-                        Text(
-                          user.email,
-                          style: GoogleFonts.plusJakartaSans(
-                            textStyle: TextStyle(
-                              color: Color(0xFF191c1d),
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     );
                   },
                 ),
@@ -161,7 +198,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                         child: InkWell(
-                          onTap: () {},
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => MyBookingsScreen(),
+                              ),
+                            );
+                          },
                           child: Padding(
                             padding: EdgeInsets.symmetric(vertical: 13),
                             child: Row(
