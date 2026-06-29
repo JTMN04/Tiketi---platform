@@ -4,6 +4,7 @@ import 'package:tiketi_plan_book_track/components/ticket_qr_code.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:tiketi_plan_book_track/models/ticket_model.dart';
 import 'package:tiketi_plan_book_track/screens/navigation/home/home_screen.dart';
+import 'package:tiketi_plan_book_track/screens/navigation/profile/sub_screens/my_bookings/my_bookings_screen.dart';
 
 class BookingComfirmation extends StatefulWidget {
   final dynamic
@@ -59,7 +60,10 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
         leading: IconButton(
           onPressed: () {
             if (mounted) {
-              Navigator.popUntil(context, (route) => route.isFirst);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => HomeScreen()),
+              );
             }
           },
           icon: Icon(Icons.arrow_back, color: Color(0xFF1C3D6E)),
@@ -547,7 +551,12 @@ class _BookingComfirmationState extends State<BookingComfirmation> {
               ),
               SizedBox(height: 8),
               TextButton(
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => MyBookingsScreen()),
+                  );
+                },
                 child: Text(
                   'My Bookings',
                   style: GoogleFonts.plusJakartaSans(

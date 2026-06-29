@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class TicketModel {
+  final double totalAmount;
+  final String operatorId;
   final String ticketId;
   final String displayTicketId;
   final String busId;
@@ -12,6 +14,8 @@ class TicketModel {
   final String ticketStatus; // can be Refunded or cancelled
 
   TicketModel({
+    required this.totalAmount,
+    required this.operatorId,
     required this.ticketId,
     required this.displayTicketId,
     required this.busId,
@@ -26,6 +30,8 @@ class TicketModel {
   //From database json
   factory TicketModel.fromJson(DocumentSnapshot docs) {
     return TicketModel(
+      totalAmount: docs['totalAmount'],
+      operatorId: docs['operatorId'],
       ticketId: docs['ticketId'],
       displayTicketId: docs['displayTicketId'],
       busId: docs['busId'],
@@ -40,15 +46,17 @@ class TicketModel {
 
   factory TicketModel.dummy() {
     return TicketModel(
-      ticketId: 'abcsfdfjfks',
-      displayTicketId: 'TKT-12455322-1',
-      busId: 'ABC 123',
-      fullName: 'John Doe',
-      displayPnr: '123243',
-      uid: 'wertu345678ertyu',
-      seatNumber: 3,
+      totalAmount: 000.00,
+      operatorId: 'XX',
+      ticketId: 'XXXXXXXXXXX',
+      displayTicketId: 'XXXXXXXXXXX',
+      busId: 'XXXXXX',
+      fullName: 'XXXXXXXX',
+      displayPnr: 'XXXXX',
+      uid: 'XXXXXXXXXXXXXX',
+      seatNumber: 0,
       borded: false,
-      ticketStatus: 'active',
+      ticketStatus: 'xxxxxx',
     );
   }
 }

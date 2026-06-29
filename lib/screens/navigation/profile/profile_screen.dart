@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/models/user_model.dart';
 import 'package:tiketi_plan_book_track/screens/navigation/profile/sub_screens/saved_operators.dart';
 import 'package:tiketi_plan_book_track/services/authentication_service.dart';
-import 'package:tiketi_plan_book_track/screens/navigation/profile/sub_screens/my_bookings_screen.dart';
+import 'package:tiketi_plan_book_track/screens/navigation/profile/sub_screens/my_bookings/my_bookings_screen.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class ProfileScreen extends StatefulWidget {

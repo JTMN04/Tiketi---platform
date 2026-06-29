@@ -91,4 +91,25 @@ class TripDetailsModel extends OperatorModel {
       busLayout: BusLayout.fromMap(data['busLayout'] ?? {}),
     );
   }
+
+  factory TripDetailsModel.dummy() {
+    return TripDetailsModel(
+      id: 'TRIP-ZAM-9942',
+      tripId: 'TP-88301',
+      operatorName: 'Zambezi Express Luxury',
+      imgUrl:
+          'https://lh3.googleusercontent.com/aida-public/AB6AXuCo3jfz6NR9IY0vr55lWcv3Ap3CuXin5gRp9A-a7nXmMRPv-QzAh8AQHhEXL5n_bc4PLindkykwTGGFgMepjLdHrBqjz8IbAh8RGTN0CeYaNe9TrYX87JoF5tAC15XSF2zkKloE7VpyBcX0fwDBoBOFN_VM6yB8Wkbo0d6_snnUuZn_MN8jH5YEPEp5thR32b9hvCSYoCYy3AAXx8PyYhgE4x2QsbOuUSFibDatJ-fgQsyfp3SUkiH_od8RWgjmI71lPvNSsONAR-OM',
+      tripOrigin: 'Lusaka Intercity',
+      tripDestination: 'Kitwe Central',
+      dateOfTravel: '2026-07-01',
+      tripStartTime: '06:30 AM',
+      tripDuration: '5h 45m',
+      tripPrice: 250,
+      availibleSeats: 14,
+      route: 'Great North Road T2',
+      tripStops: 'Kabwe, Kapiri Mposhi, Ndola',
+      busAmenities: ['ac_unit'],
+      busLayout: BusLayout.dummy(),
+    );
+  }
 }

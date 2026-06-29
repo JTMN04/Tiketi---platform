@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:tiketi_plan_book_track/components/my_bookings_builder.dart';
 import 'package:tiketi_plan_book_track/models/user_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:async';
 
 class MyBookingsScreen extends StatefulWidget {
   const MyBookingsScreen({super.key});
@@ -10,24 +14,8 @@ class MyBookingsScreen extends StatefulWidget {
 }
 
 class _MyBookingsScreenState extends State<MyBookingsScreen> {
+  bool _isLoading = false;
   UserModel? user;
-
-  Future<QuerySnapshot<Map<String, dynamic>>> _getTicketInfo() async {
-    QuerySnapshot<Map<String, dynamic>> snapshot = await FirebaseFirestore
-        .instance
-        .collection('tickets')
-        .where('bookingId', isEqualTo: user!.uid)
-        .get();
-    return snapshot;
-  }
-
-  late Future<QuerySnapshot<Map<String, dynamic>>> ticketSnapshot;
-
-  @override
-  void initState() {
-    super.initState();
-    ticketSnapshot = _getTicketInfo();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -109,9 +97,12 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                 children: [
                   Padding(
                     padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [Text('Upcoming')],
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 8,
+                      ),
+                      child: MyBookingsBuilder(),
                     ),
                   ),
                   Center(child: Text('Past')),

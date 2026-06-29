@@ -9,6 +9,8 @@ import 'package:tiketi_plan_book_track/services/storage_service.dart';
 import 'package:tiketi_plan_book_track/components/isolated_recent_search_history.dart';
 import 'package:tiketi_plan_book_track/components/isolated_popular_operators.dart';
 
+import 'package:tiketi_plan_book_track/data/trip_details_mockup_data.dart';
+
 const List<String> zambianLocations = [
   // --- Central Province ---
   'Chibombo',

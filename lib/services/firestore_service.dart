@@ -4,6 +4,7 @@ import 'package:tiketi_plan_book_track/models/passengers_model.dart';
 class FirestoreService {
   //Write tikets to the database
   static Future<String> storeTiket({
+    required double totalAmount,
     required String tripId,
     required List<PassengersModel> passengerDetailsList,
     required String operatorId,
@@ -23,6 +24,7 @@ class FirestoreService {
         final displayTicketId = 'TKT-$displayPnr-${i.toString()}';
 
         await ticketReference.set({
+          'totalAmount': totalAmount,
           'ticketId': ticketId,
           'displayTicketId': displayTicketId,
           'tripId': tripId,

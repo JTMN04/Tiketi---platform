@@ -55,6 +55,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
       busId: widget.tripData.busLayout.busId,
       passengerDetailsList: widget.passengerDetails,
       uid: uid,
+      totalAmount: widget.totalSeatPrice + convenienceFee,
     );
     final bookingPnrString = await bookingPnr;
     if (bookingPnrString.isNotEmpty) {
