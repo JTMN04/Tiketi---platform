@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
@@ -20,6 +21,7 @@ class _MyBookingsBuilderState extends State<MyBookingsBuilder> {
   StreamSubscription<User?>? _authSubscription;
   bool _isLoading = false;
   bool _isFirebaseReady = false;
+  int numberOfPassengers = 0;
 
   Future<List<BookedTrip>> _fetchBookings(String uid) async {
     QuerySnapshot<Map<String, dynamic>> bookingsSnapshot =
@@ -41,6 +43,7 @@ class _MyBookingsBuilderState extends State<MyBookingsBuilder> {
 
     List<Future<DocumentSnapshot<Map<String, dynamic>>>> fetchFutures =
         tripIdsOfBooking.map((tripId) {
+          numberOfPassengers++;
           return FirebaseFirestore.instance
               .collection('trips')
               .doc(tripId)
@@ -148,6 +151,7 @@ class _MyBookingsBuilderState extends State<MyBookingsBuilder> {
           return TripDetailsCard(
             ticketHistory: data[index].tripDetails,
             bookingPnr: data[index].pnr,
+            numberOfPassengers: numberOfPassengers,
           );
         },
       ),
@@ -158,106 +162,181 @@ class _MyBookingsBuilderState extends State<MyBookingsBuilder> {
 class TripDetailsCard extends StatelessWidget {
   final TripDetailsModel ticketHistory;
   final String bookingPnr;
+  final int numberOfPassengers;
   const TripDetailsCard({
     super.key,
     required this.ticketHistory,
     required this.bookingPnr,
+    required this.numberOfPassengers,
   });
+
+  String _formatDate(String dateOfTravel) {
+    DateTime parsedDate = DateTime.parse(dateOfTravel);
+    return DateFormat('MMM d, E').format(parsedDate);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) =>
-                Booking(bookingDetails: ticketHistory, bookingPnr: bookingPnr),
-          ),
-        );
-      },
-      child: Container(
-        margin: EdgeInsets.fromLTRB(0, 0, 0, 14),
-        padding: EdgeInsets.symmetric(vertical: 13),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          shape: BoxShape.rectangle,
-        ),
-        child: ListTile(
-          title: Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            children: [
-              Text(
-                ticketHistory.tripOrigin,
-                style: GoogleFonts.plusJakartaSans(
-                  textStyle: TextStyle(
-                    color: Color(0xFF1C3D6E),
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              Icon(Icons.arrow_forward, color: Color(0xFF747780), size: 20),
-              Text(
-                ticketHistory.tripDestination,
-                style: GoogleFonts.plusJakartaSans(
-                  textStyle: TextStyle(
-                    color: Color(0xFF1C3D6E),
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          subtitle: Padding(
-            padding: const EdgeInsets.fromLTRB(0, 4, 0, 0),
-            child: Wrap(
-              spacing: 6,
+    return Container(
+      margin: EdgeInsets.fromLTRB(0, 0, 0, 14),
+      padding: EdgeInsets.symmetric(vertical: 13),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.rectangle,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          ListTile(
+            title: Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
               children: [
-                Icon(
-                  Icons.calendar_today_outlined,
-                  color: Color(0xFF1C3D6E),
-                  size: 20,
-                ),
-                Text(
-                  ticketHistory.dateOfTravel,
-                  style: GoogleFonts.plusJakartaSans(
-                    textStyle: TextStyle(
-                      color: Color(0xFF1C3D6E),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  child: Container(
-                    width: 5,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: Color(0xFFC5C4D1),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-                Icon(Icons.person_outlined, color: Color(0xFF1C3D6E), size: 20),
-                Text(
-                  '1 Passenger(s)',
-                  style: GoogleFonts.plusJakartaSans(
-                    textStyle: TextStyle(
-                      color: Color(0xFF1C3D6E),
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                    ),
+                SizedBox(
+                  width: MediaQuery.of(context).size.width,
+                  child: Row(
+                    children: [
+                      Text(
+                        ticketHistory.tripOrigin,
+                        style: GoogleFonts.plusJakartaSans(
+                          textStyle: TextStyle(
+                            color: Color(0xFF1C3D6E),
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        Icons.arrow_forward,
+                        color: Color(0xFF747780),
+                        size: 20,
+                      ),
+                      Text(
+                        ticketHistory.tripDestination,
+                        style: GoogleFonts.plusJakartaSans(
+                          textStyle: TextStyle(
+                            color: Color(0xFF1C3D6E),
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      Expanded(child: Container()),
+                      Container(
+                        padding: EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Color(0xFFC5F0D5),
+                          shape: BoxShape.rectangle,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          'Comfirmed',
+                          style: GoogleFonts.plusJakartaSans(
+                            textStyle: TextStyle(
+                              color: Color(0xFF00DC47),
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
+            subtitle: Padding(
+              padding: const EdgeInsets.fromLTRB(0, 4, 0, 0),
+              child: Wrap(
+                spacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    color: Color(0xFF1C3D6E),
+                    size: 20,
+                  ),
+                  Text(
+                    _formatDate(ticketHistory.dateOfTravel),
+                    style: GoogleFonts.plusJakartaSans(
+                      textStyle: TextStyle(
+                        color: Color(0xFF1C3D6E),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    child: Container(
+                      width: 5,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: Color(0xFFC5C4D1),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    Icons.person_outlined,
+                    color: Color(0xFF1C3D6E),
+                    size: 20,
+                  ),
+                  Text(
+                    '$numberOfPassengers Passenger(s)',
+                    style: GoogleFonts.plusJakartaSans(
+                      textStyle: TextStyle(
+                        color: Color(0xFF1C3D6E),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
+          SizedBox(height: 8),
+          FilledButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => Booking(
+                    bookingDetails: ticketHistory,
+                    bookingPnr: bookingPnr,
+                  ),
+                ),
+              );
+            },
+            style: FilledButton.styleFrom(
+              backgroundColor: Color(0xFF2D2974),
+              foregroundColor: Color(0xFFE7E8E9),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            child: SizedBox(
+              width: 150,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 8,
+                children: [
+                  Icon(Icons.confirmation_num_outlined),
+                  Text(
+                    'View Booking',
+                    style: GoogleFonts.plusJakartaSans(
+                      textStyle: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

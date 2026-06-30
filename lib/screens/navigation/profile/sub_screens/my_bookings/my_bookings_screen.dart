@@ -102,10 +102,21 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                         horizontal: 8,
                         vertical: 8,
                       ),
-                      child: MyBookingsBuilder(),
+                      child:
+                          MyBookingsBuilder(), //pass the date to and the class will check if the ticket is past or upcoming
                     ),
                   ),
-                  Center(child: Text('Past')),
+                  Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 8,
+                      ),
+                      child:
+                          MyBookingsBuilder(), //pass the date to and the class will check if the ticket is past or upcoming
+                    ),
+                  ),
                 ],
               ),
             ),

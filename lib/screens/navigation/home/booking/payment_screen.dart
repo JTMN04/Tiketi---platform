@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:tiketi_plan_book_track/components/bottom_nav_bar.dart';
 import 'package:tiketi_plan_book_track/models/passengers_model.dart';
 import 'package:tiketi_plan_book_track/screens/navigation/home/booking/booking_comfirmation_screen.dart';
 import 'package:tiketi_plan_book_track/services/firestore_service.dart';
@@ -92,7 +93,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
         if (didPop) return;
         Navigator.pushAndRemoveUntil(
           context,
-          MaterialPageRoute(builder: (context) => HomeScreen()),
+          MaterialPageRoute(builder: (context) => BottomNavBar()),
           (Route<dynamic> route) => false,
         );
       },
