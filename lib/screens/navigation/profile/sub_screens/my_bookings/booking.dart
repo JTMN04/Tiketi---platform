@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:tiketi_plan_book_track/components/bottom_nav_bar.dart';
 import 'package:tiketi_plan_book_track/components/ticket_qr_code.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:tiketi_plan_book_track/models/booking_bundle.dart';

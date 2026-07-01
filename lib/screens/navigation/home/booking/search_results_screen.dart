@@ -349,6 +349,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
+                            settings: const RouteSettings(name: '/selectSeats'),
                             builder: (context) => SelectSeatsScreen(
                               tripData: tripData,
                               numberOfPassengers: _numberOfPassengers,

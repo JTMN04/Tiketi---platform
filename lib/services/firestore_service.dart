@@ -52,6 +52,10 @@ class FirestoreService {
         'ticketIds': ticketIds,
         'tripId': tripId,
       });
+      await FirebaseFirestore.instance
+          .collection('selectedSeats')
+          .doc(uid)
+          .update({'isConfirmed': true});
     } catch (e) {
       print('Error uploading tiket to database $e');
     }

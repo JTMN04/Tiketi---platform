@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/components/bottom_nav_bar.dart';
 import 'package:tiketi_plan_book_track/models/passengers_model.dart';
@@ -91,11 +92,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (context) => BottomNavBar()),
-          (Route<dynamic> route) => false,
-        );
+        context.go('/navbar');
       },
       child: Scaffold(
         backgroundColor: const Color(0xFFf8f9fa),
@@ -296,7 +293,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                           ),
                         ),
                         child: Text(
-                          'Pay K${(widget.totalSeatPrice + convenienceFee).toStringAsFixed(2)}',
+                          'Pay K${(widget.totalSeatPrice + convenienceFee).toStringAsFixed(2)}', //The amount that is in the database should be divided by the number of passengers, and the total amount of the booking should be in the bookings in the database.
                           style: GoogleFonts.plusJakartaSans(
                             textStyle: TextStyle(
                               color: Colors.white,

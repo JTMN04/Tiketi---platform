@@ -1,4 +1,9 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/screens/navigation/home/booking/passenger_details_screen.dart';
 
@@ -21,15 +26,138 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
   late final int totalGridCells = (bus.rows * bus.columns).toInt();
   //Mockup data from the database
   final List<int> _selectedSeats = [];
-  final List<int> _alreadyBookedSeats = [3, 4, 12, 18, 19, 25];
+  List<String> _alreadyBookedSeats = [];
   int _seatCount = 0;
   late int theNumberOfPassangers;
+  String currentBookingUserId = '';
+
+  StreamSubscription<QuerySnapshot>? _liveSeatListener;
+  Timer? _countDownTimer;
+  int _secondsRemaining = 60;
+
+  void _listenToLiveSeatSelection() {
+    _liveSeatListener = FirebaseFirestore.instance
+        .collection('selectedSeats')
+        .where(widget.tripData.tripId)
+        .where('isConfirmed', isEqualTo: false)
+        .snapshots()
+        .listen((QuerySnapshot snapshot) {
+          List<String> temporaryLock = [];
+
+          for (var doc in snapshot.docs) {
+            final data = doc.data() as Map<String, dynamic>;
+            final Timestamp createdAt = data['created'] ?? Timestamp.now();
+            final difference = DateTime.now()
+                .difference(createdAt.toDate())
+                .inMinutes;
+            if (difference < 1) {
+              List<dynamic> seats = data['seatNumbers'] ?? [];
+              temporaryLock.addAll(seats.map((seat) => seat.toString()));
+            }
+            currentBookingUserId = data['userId'] ?? 'Invalid User';
+          }
+          if (mounted) {
+            setState(() {
+              _alreadyBookedSeats = temporaryLock;
+
+              _clearDataOnSeatRevoked();
+              print(
+                'Live seats updated, this is the current list of booked seats: $_alreadyBookedSeats',
+              );
+              print(currentBookingUserId);
+            });
+          }
+        });
+  }
+
+  Future<void> _lockInSeatsOnCheckout() async {
+    User? user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      return;
+    }
+    final locked = FirebaseFirestore.instance
+        .collection('selectedSeats')
+        .doc(user.uid);
+    await FirebaseFirestore.instance.runTransaction((transaction) async {
+      transaction.set(locked, {
+        'tripId': widget.tripData.tripId,
+        'userId': user.uid,
+        'seatNumbers': _selectedSeats,
+        'createdAt': FieldValue.serverTimestamp(),
+        'isConfirmed': false,
+      });
+    });
+
+    _startLocalTimeOutLockCount();
+  }
+
+  void _clearDataOnSeatRevoked() {
+    User? user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      return;
+    }
+    //If the seat is already booked there is need to clear the seat count and the selected seats in order to clear the price and all
+    if (user.uid != currentBookingUserId) {
+      for (var seat in _alreadyBookedSeats) {
+        if (_alreadyBookedSeats.contains(seat.toString())) {
+          if (_selectedSeats.length > widget.numberOfPassengers) {
+            theNumberOfPassangers--;
+          }
+          if (_seatCount != 0) {
+            _seatCount--;
+          }
+          _selectedSeats.remove(int.parse(seat));
+        }
+      }
+    }
+  }
+
+  void _startLocalTimeOutLockCount() {
+    _countDownTimer?.cancel();
+    _secondsRemaining = 60;
+
+    _countDownTimer = Timer.periodic(const Duration(seconds: 1), (timer) async {
+      if (_secondsRemaining == 0) {
+        timer.cancel();
+        await _revokeSeatsAndKickOut();
+      } else {
+        setState(() {
+          _secondsRemaining--;
+        });
+      }
+    });
+  }
+
+  Future<void> _revokeSeatsAndKickOut() async {
+    User? user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      return;
+    }
+    await FirebaseFirestore.instance
+        .collection('selectedSeats')
+        .doc(user.uid)
+        .delete();
+    if (mounted) {
+      _countDownTimer?.cancel();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Session expired! Your seats were released.')),
+      );
+      Navigator.popUntil(context, ModalRoute.withName('/selectSeats'));
+    }
+  }
 
   @override
   void initState() {
     super.initState();
-
+    _listenToLiveSeatSelection();
     theNumberOfPassangers = widget.numberOfPassengers;
+  }
+
+  @override
+  void dispose() {
+    _liveSeatListener?.cancel();
+    _countDownTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -168,15 +296,15 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
                                     1)
                                 .toInt();
                         // Safety break check to protect bounds against extra trailing empty cell counts
-                        if (seatNumber > bus.totalSeats)
+                        if (seatNumber > bus.totalSeats) {
                           return const SizedBox.shrink();
+                        }
 
                         final bool isBooked = _alreadyBookedSeats.contains(
-                          seatNumber,
+                          seatNumber.toString(),
                         );
-                        final bool isSelected = _selectedSeats.contains(
-                          seatNumber,
-                        );
+
+                        bool isSelected = _selectedSeats.contains(seatNumber);
 
                         return GestureDetector(
                           onTap: isBooked
@@ -195,6 +323,7 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
                                       //The order in which the seats are counted and in relation to the number of passengers, this order in which one increases first matters
                                       _seatCount++;
                                       _selectedSeats.add(seatNumber);
+
                                       if (_selectedSeats.length >
                                           widget.numberOfPassengers) {
                                         theNumberOfPassangers++;
@@ -404,6 +533,7 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
                         );
                       }
                     } else {
+                      _lockInSeatsOnCheckout();
                       Navigator.push(
                         context,
                         MaterialPageRoute(

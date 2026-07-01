@@ -93,6 +93,7 @@ class _MyBookingsBuilderState extends State<MyBookingsBuilder> {
   @override
   Widget build(BuildContext context) {
     if (!_isFirebaseReady || ticketHistoryFuture == null) {
+      print('is not ready');
       return _buildSkeletonView(
         isLoading: true,
         data: List.generate(5, (i) => BookedTrip.dummy()),
@@ -102,13 +103,9 @@ class _MyBookingsBuilderState extends State<MyBookingsBuilder> {
     return FutureBuilder<List<BookedTrip>>(
       future: ticketHistoryFuture,
       builder: (context, snapshot) {
-        final bool _isWaiting =
+        final bool isWaiting =
             snapshot.connectionState == ConnectionState.waiting;
-        print('${snapshot.data} snapshot');
-
-        if (snapshot.connectionState == ConnectionState.done) {
-          print('${snapshot.data} snapshot');
-        }
+        print('${snapshot.data} snapshot, $isWaiting');
 
         final List<BookedTrip> realData = snapshot.data ?? [];
         final List<BookedTrip> ticketHistory = _isLoading
@@ -131,7 +128,7 @@ class _MyBookingsBuilderState extends State<MyBookingsBuilder> {
         }
 
         print("$realData history");
-        return _buildSkeletonView(isLoading: _isWaiting, data: ticketHistory);
+        return _buildSkeletonView(isLoading: isWaiting, data: ticketHistory);
       },
     );
   }
@@ -141,7 +138,7 @@ class _MyBookingsBuilderState extends State<MyBookingsBuilder> {
     required List<BookedTrip> data,
   }) {
     return Skeletonizer(
-      enabled: _isLoading,
+      enabled: isLoading,
       child: ListView.builder(
         physics: NeverScrollableScrollPhysics(),
         scrollDirection: Axis.vertical,
