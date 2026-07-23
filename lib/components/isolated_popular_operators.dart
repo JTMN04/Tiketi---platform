@@ -1,4 +1,7 @@
 //This file is isolated because whenever data loads from the storage of the phone, it triggers setstate, and so the screen blinks because the screen was already built, set state rebuilds when data loads.
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -55,10 +58,35 @@ class PopularOperatorsCard extends StatefulWidget {
 }
 
 class _PopularOperatorsCardState extends State<PopularOperatorsCard> {
-  bool _isLoading = false;
+  bool _isLoading = true;
+  StreamSubscription<User?>? _authSubscription;
+  bool _isFirebaseReady = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _authSubscription = FirebaseAuth.instance.authStateChanges().listen((
+      User? user,
+    ) {
+      if (user != null && mounted) {
+        setState(() {
+          _isFirebaseReady = true;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (_isFirebaseReady) {
+      _isLoading = true;
+    }
     return FutureBuilder<QuerySnapshot<Map<String, dynamic>>>(
       future: widget.popularOperators,
       builder: (context, snapshot) {
@@ -66,7 +94,7 @@ class _PopularOperatorsCardState extends State<PopularOperatorsCard> {
             !snapshot.hasData) {
           _isLoading = true;
         }
-        if (!_isLoading && (!snapshot.hasData || snapshot.data!.docs.isEmpty)) {
+        if (snapshot.hasData && snapshot.data!.docs.isEmpty) {
           return SizedBox.shrink();
         }
         if (snapshot.hasData ||
@@ -74,7 +102,10 @@ class _PopularOperatorsCardState extends State<PopularOperatorsCard> {
           _isLoading = false;
         }
 
-        final List<OperatorModel> popularOperators = !_isLoading
+        final List<OperatorModel> popularOperators =
+            snapshot.hasData &&
+                snapshot.data != null &&
+                snapshot.data!.docs.isNotEmpty
             ? snapshot.data!.docs.map((operatorJson) {
                 return OperatorModel.fromJson(operatorJson);
               }).toList()

@@ -99,15 +99,13 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
     //If the seat is already booked there is need to clear the seat count and the selected seats in order to clear the price and all
     if (user.uid != currentBookingUserId) {
       for (var seat in _alreadyBookedSeats) {
-        if (_alreadyBookedSeats.contains(seat.toString())) {
-          if (_selectedSeats.length > widget.numberOfPassengers) {
-            theNumberOfPassangers--;
-          }
-          if (_seatCount != 0) {
-            _seatCount--;
-          }
-          _selectedSeats.remove(int.parse(seat));
+        if (_selectedSeats.length > widget.numberOfPassengers) {
+          theNumberOfPassangers--;
         }
+        if (_seatCount != 0) {
+          _seatCount--;
+        }
+        _selectedSeats.remove(int.parse(seat));
       }
     }
   }
