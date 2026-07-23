@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:tiketi_plan_book_track/screens/navigation/home/home_screen.dart';
 import 'package:tiketi_plan_book_track/Screens/navigation/profile/profile_screen.dart';
+import 'package:tiketi_plan_book_track/screens/navigation/tracking/trips_available_for_tracking_screen.dart';
 
 class BottomNavBar extends StatefulWidget {
   const BottomNavBar({super.key});
@@ -44,7 +45,7 @@ class _NavigationBarState extends State<BottomNavBar> {
       ),
       body: <Widget>[
         const HomeScreen(title: 'Tiketi Home Page'), //Home page
-        Text('Track Screen'),
+        const TripsAvailableForTrackingScreen(),
         const ProfileScreen(title: 'Tiketi Profile Page'),
       ][currentPageIndex],
     );
