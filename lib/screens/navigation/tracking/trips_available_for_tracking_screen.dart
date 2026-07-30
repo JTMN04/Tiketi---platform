@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/models/user_model.dart';
-import 'package:tiketi_plan_book_track/screens/navigation/home/booking/select_seats_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:intl/intl.dart';
 
 import 'package:tiketi_plan_book_track/models/trip_details_model.dart';
 import 'package:tiketi_plan_book_track/screens/navigation/tracking/tracking_screen.dart';
@@ -163,13 +161,6 @@ class _TripsAvailableForTrackingScreen
           },
           icon: Icon(Icons.arrow_back, color: Color(0xFF1C3D6E)),
         ),
-        actions: <Widget>[
-          CircleAvatar(
-            radius: 20,
-            backgroundImage: NetworkImage(_user.profileUrl),
-          ),
-          const SizedBox(width: 16),
-        ],
         elevation: 0,
         backgroundColor: Colors.white,
         scrolledUnderElevation: 0,

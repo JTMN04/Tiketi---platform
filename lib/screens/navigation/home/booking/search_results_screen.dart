@@ -181,13 +181,6 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
           },
           icon: Icon(Icons.arrow_back, color: Color(0xFF1C3D6E)),
         ),
-        actions: <Widget>[
-          CircleAvatar(
-            radius: 20,
-            backgroundImage: NetworkImage(_user.profileUrl),
-          ),
-          const SizedBox(width: 16),
-        ],
         elevation: 0,
         backgroundColor: Colors.white,
         scrolledUnderElevation: 0,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:latlong2/latlong.dart' as latlong;
 import 'package:tiketi_plan_book_track/models/tracking_info_model.dart';
 import 'package:tiketi_plan_book_track/services/tracking_service.dart';
@@ -97,7 +98,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
                         height: 44,
                         child: GestureDetector(
                           onTap: () {
-                            showLocationBottomSheep(context, info);
+                            _showLocationBottomSheep(context, info);
                           },
                           child: const Icon(
                             Icons.location_pin,
@@ -137,7 +138,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
   }
 }
 
-void showLocationBottomSheep(BuildContext context, TrackingInfo info) {
+void _showLocationBottomSheep(BuildContext context, TrackingInfo info) {
   showModalBottomSheet(
     context: context,
     shape: const RoundedRectangleBorder(
@@ -154,9 +155,89 @@ class LocationDetailsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      child: Column(children: [
-      
-        ],
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Ariving in Lusaka 12 minutes',
+              style: GoogleFonts.plusJakartaSans(
+                textStyle: TextStyle(
+                  color: Color(0xFF1C3D6E),
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            SizedBox(height: 8),
+            Text(
+              'Status: En route',
+              style: GoogleFonts.plusJakartaSans(
+                textStyle: TextStyle(color: Color(0xFF1C3D6E), fontSize: 16),
+              ),
+            ),
+            SizedBox(height: 8),
+            LinearProgressIndicator(),
+            SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              spacing: 8,
+              children: [
+                Container(
+                  height: 55,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Row(
+                      spacing: 4,
+                      children: [
+                        Icon(Icons.call_outlined),
+                        Text(
+                          'Call Operator',
+                          style: GoogleFonts.plusJakartaSans(
+                            textStyle: TextStyle(
+                              color: Color(0xFF1C3D6E),
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Container(
+                  height: 55,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Row(
+                      spacing: 4,
+                      children: [
+                        Icon(Icons.share_outlined),
+                        Text(
+                          'Share Your Location',
+                          style: GoogleFonts.plusJakartaSans(
+                            textStyle: TextStyle(
+                              color: Color(0xFF1C3D6E),
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

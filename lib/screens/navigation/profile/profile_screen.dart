@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tiketi_plan_book_track/models/user_model.dart';
+import 'package:tiketi_plan_book_track/screens/navigation/profile/edit_profile_screen.dart';
 import 'package:tiketi_plan_book_track/screens/navigation/profile/sub_screens/saved_operators.dart';
 import 'package:tiketi_plan_book_track/services/authentication_service.dart';
 import 'package:tiketi_plan_book_track/screens/navigation/profile/sub_screens/my_bookings/my_bookings_screen.dart';
@@ -465,47 +466,58 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             child: Row(
               children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: <Widget>[
-                    Container(
-                      width: 100,
-                      height: 100,
-                      padding: EdgeInsets.all(5),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.1),
-                            blurRadius: 24,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
+                InkWell(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            EditProfileScreen(userProfile: user),
                       ),
-                      child: CircleAvatar(
-                        radius: 50,
-                        backgroundImage: NetworkImage(user.profileUrl),
-                      ),
-                    ),
-                    Positioned(
-                      bottom: 1,
-                      right: 1,
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        padding: EdgeInsets.all(10),
+                    );
+                  },
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: <Widget>[
+                      Container(
+                        width: 100,
+                        height: 100,
+                        padding: EdgeInsets.all(5),
                         decoration: BoxDecoration(
-                          shape: BoxShape.circle,
                           color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.1),
+                              blurRadius: 24,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
                         ),
-                        child: Icon(
-                          Icons.edit_outlined,
-                          color: Color(0xFF1C3D6E),
+                        child: CircleAvatar(
+                          radius: 50,
+                          backgroundImage: NetworkImage(user.profileUrl),
                         ),
                       ),
-                    ),
-                  ],
+                      Positioned(
+                        bottom: 1,
+                        right: 1,
+                        child: Container(
+                          width: 40,
+                          height: 40,
+                          padding: EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white,
+                          ),
+                          child: Icon(
+                            Icons.edit_outlined,
+                            color: Color(0xFF1C3D6E),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(width: 16),
                 Column(

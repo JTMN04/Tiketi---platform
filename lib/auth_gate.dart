@@ -3,7 +3,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:tiketi_plan_book_track/components/bottom_nav_bar.dart';
 import 'package:tiketi_plan_book_track/screens/authentication/login_screen.dart';
 import 'package:tiketi_plan_book_track/screens/authentication/on_error.dart';
-
 import 'package:tiketi_plan_book_track/data/trip_details_mockup_data.dart';
 
 class AuthGate extends StatefulWidget {
