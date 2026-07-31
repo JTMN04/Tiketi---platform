@@ -28,7 +28,7 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
   final List<int> _selectedSeats = [];
   List<String> _alreadyBookedSeats = [];
   int _seatCount = 0;
-  late int theNumberOfPassangers;
+  late int theNumberOfPassangers = widget.numberOfPassengers;
   String currentBookingUserId = '';
 
   StreamSubscription<QuerySnapshot>? _liveSeatListener;
@@ -59,8 +59,6 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
           if (mounted) {
             setState(() {
               _alreadyBookedSeats = temporaryLock;
-
-              _clearDataOnSeatRevoked();
               print(
                 'Live seats updated, this is the current list of booked seats: $_alreadyBookedSeats',
               );
@@ -105,6 +103,9 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
         if (_seatCount != 0) {
           _seatCount--;
         }
+        if (widget.numberOfPassengers != 0) {
+          theNumberOfPassangers--;
+        }
         _selectedSeats.remove(int.parse(seat));
       }
     }
@@ -135,6 +136,8 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
         .collection('selectedSeats')
         .doc(user.uid)
         .delete();
+
+    _clearDataOnSeatRevoked();
     if (mounted) {
       _countDownTimer?.cancel();
       ScaffoldMessenger.of(context).showSnackBar(
