@@ -66,7 +66,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
         centerTitle: true,
-        leading: Icon(Icons.menu_outlined, color: Color(0xFF1C3D6E)),
         actions: <Widget>[
           Icon(Icons.settings_outlined, color: Color(0xFF1C3D6E)),
           const SizedBox(width: 16),

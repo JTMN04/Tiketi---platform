@@ -221,7 +221,12 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         centerTitle: true,
-        leading: const Icon(Icons.menu_outlined, color: Color(0xFF1C3D6E)),
+        actions: <Widget>[
+          IconButton(
+            onPressed: () {},
+            icon: Icon(Icons.notifications_outlined),
+          ),
+        ],
         elevation: 0,
         backgroundColor: Colors.white,
         scrolledUnderElevation: 0,

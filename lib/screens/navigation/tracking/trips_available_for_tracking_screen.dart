@@ -153,14 +153,6 @@ class _TripsAvailableForTrackingScreen
           ),
         ),
         centerTitle: true,
-        leading: IconButton(
-          onPressed: () {
-            if (mounted) {
-              Navigator.pop(context);
-            }
-          },
-          icon: Icon(Icons.arrow_back, color: Color(0xFF1C3D6E)),
-        ),
         elevation: 0,
         backgroundColor: Colors.white,
         scrolledUnderElevation: 0,
