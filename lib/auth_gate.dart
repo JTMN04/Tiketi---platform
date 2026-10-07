@@ -19,7 +19,6 @@ class _AuthGateState extends State<AuthGate> {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
-        TripDatabaseSeeder();
         if (snapshot.connectionState == ConnectionState.waiting &&
             !snapshot.hasData) {
           return Center(child: CircularProgressIndicator());

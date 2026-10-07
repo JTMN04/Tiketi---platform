@@ -39,7 +39,6 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
     _liveSeatListener = FirebaseFirestore.instance
         .collection('selectedSeats')
         .where(widget.tripData.tripId)
-        .where('isConfirmed', isEqualTo: false)
         .snapshots()
         .listen((QuerySnapshot snapshot) {
           List<String> temporaryLock = [];
@@ -75,7 +74,7 @@ class _SelectSeatsScreenState extends State<SelectSeatsScreen> {
     }
     final locked = FirebaseFirestore.instance
         .collection('selectedSeats')
-        .doc(user.uid);
+        .doc(); //When ever you select a seat using the same user, but for a different trip, it rewrites the other seats you selected. You need it to add to the database and not rewrite the already selected ones. that is why when you come back it does not show seats that are already selected
     await FirebaseFirestore.instance.runTransaction((transaction) async {
       transaction.set(locked, {
         'tripId': widget.tripData.tripId,

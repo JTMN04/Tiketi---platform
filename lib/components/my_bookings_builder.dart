@@ -34,16 +34,13 @@ class _MyBookingsBuilderState extends State<MyBookingsBuilder> {
       return [];
     }
 
-    final Map<String, dynamic> bookingLookUp = {
-      for (var doc in bookingsSnapshot.docs)
-        doc.data()['tripId'].toString(): doc.data()['pnr'] ?? 'N/A',
-    };
-
-    final List<String> tripIdsOfBooking = bookingLookUp.keys.toList();
+    numberOfPassengers = 0;
 
     List<Future<DocumentSnapshot<Map<String, dynamic>>>> fetchFutures =
-        tripIdsOfBooking.map((tripId) {
+        bookingsSnapshot.docs.map((doc) {
           numberOfPassengers++;
+          String tripId = doc.data()['tripId'].toString();
+
           return FirebaseFirestore.instance
               .collection('trips')
               .doc(tripId)
@@ -52,18 +49,23 @@ class _MyBookingsBuilderState extends State<MyBookingsBuilder> {
 
     List<DocumentSnapshot<Map<String, dynamic>>> tripsBookedDocs =
         await Future.wait(fetchFutures);
+
     List<BookedTrip> tripsBooked = [];
-    for (var doc in tripsBookedDocs) {
-      if (doc.exists && doc.data() != null) {
-        final TripDetailsModel data = TripDetailsModel.fromJson(doc);
-        final currentPnr = bookingLookUp[doc.id];
+
+    for (int i = 0; i < bookingsSnapshot.docs.length; i++) {
+      final bookingDoc = bookingsSnapshot.docs[i].data();
+      final tripDoc = tripsBookedDocs[i];
+
+      if (tripDoc.exists && tripDoc.data() != null) {
+        final TripDetailsModel data = TripDetailsModel.fromJson(tripDoc);
+        final currentPnr = bookingDoc['pnr'] ?? 'N/A';
 
         tripsBooked.add(BookedTrip(tripDetails: data, pnr: currentPnr));
         print('aded');
       }
     }
 
-    print('$tripsBooked querry');
+    print('${tripsBooked.length} querry');
     return tripsBooked;
   }
 
@@ -112,7 +114,7 @@ class _MyBookingsBuilderState extends State<MyBookingsBuilder> {
             ? List.generate(5, (index) => BookedTrip.dummy())
             : realData;
 
-        print('real $realData');
+        print('real ${realData.length}');
 
         if (snapshot.connectionState == ConnectionState.done &&
             realData.isEmpty) {
@@ -145,6 +147,8 @@ class _MyBookingsBuilderState extends State<MyBookingsBuilder> {
         shrinkWrap: true,
         itemCount: data.length,
         itemBuilder: (context, index) {
+          print('$data actual bookings');
+          print(data.length);
           return TripDetailsCard(
             ticketHistory: data[index].tripDetails,
             bookingPnr: data[index].pnr,

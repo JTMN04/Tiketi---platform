@@ -3,6 +3,7 @@ import 'package:tiketi_plan_book_track/models/bus_type_model.dart';
 import 'package:tiketi_plan_book_track/models/operator_model.dart';
 
 class TripDetailsModel extends OperatorModel {
+  final String driverId;
   final String tripId;
   final String tripStartTime;
   final String tripOrigin;
@@ -15,6 +16,7 @@ class TripDetailsModel extends OperatorModel {
   final String route;
 
   TripDetailsModel({
+    required this.driverId,
     required this.tripId,
     required this.tripStartTime,
     required this.tripOrigin,
@@ -43,6 +45,7 @@ class TripDetailsModel extends OperatorModel {
   //Tranlsate data to Json to upload to database
   Map<String, dynamic> tripDetailsToJson() {
     return {
+      'driverId': driverId,
       'tripId': tripId,
       'tripStartTime': tripStartTime,
       'tripOrigin': tripOrigin,
@@ -74,6 +77,7 @@ class TripDetailsModel extends OperatorModel {
     Map<String, dynamic> data = doc.data() ?? {};
 
     return TripDetailsModel(
+      driverId: data['driverId'] ?? '',
       tripId: data['tripId'] ?? '',
       tripStartTime: data['tripStartTime'] ?? '',
       tripOrigin: data['tripOrigin'] ?? '',
@@ -94,6 +98,7 @@ class TripDetailsModel extends OperatorModel {
 
   factory TripDetailsModel.dummy() {
     return TripDetailsModel(
+      driverId: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxx',
       id: 'TRIP-ZAM-9942',
       tripId: 'TP-88301',
       operatorName: 'Zambezi Express Luxury',
